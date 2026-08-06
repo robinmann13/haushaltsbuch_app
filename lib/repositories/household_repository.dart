@@ -3,6 +3,9 @@ import '../models/user_membership.dart';
 import '../services/remote/household_remote_service.dart';
 import '../services/remote/membership_remote_service.dart';
 
+typedef GetOrCreateHouseholdMembershipAction =
+    Future<HouseholdMembership> Function({required String userId});
+
 class HouseholdMembership {
   const HouseholdMembership({
     required this.household,
@@ -17,33 +20,51 @@ class HouseholdRepository {
   HouseholdRepository({
     HouseholdRemoteService? householdRemoteService,
     MembershipRemoteService? membershipRemoteService,
-  })  : _householdRemoteService =
-            householdRemoteService ?? HouseholdRemoteService(),
-        _membershipRemoteService =
-            membershipRemoteService ?? MembershipRemoteService();
+  }) : _householdRemoteService =
+           householdRemoteService ?? HouseholdRemoteService(),
+       _membershipRemoteService =
+           membershipRemoteService ?? MembershipRemoteService(),
+       _getOrCreatePrivateHouseholdForUser = null;
 
-  final HouseholdRemoteService _householdRemoteService;
-  final MembershipRemoteService _membershipRemoteService;
+  HouseholdRepository.test({
+    required GetOrCreateHouseholdMembershipAction
+    getOrCreatePrivateHouseholdForUser,
+  }) : _householdRemoteService = null,
+       _membershipRemoteService = null,
+       _getOrCreatePrivateHouseholdForUser = getOrCreatePrivateHouseholdForUser;
+
+  final HouseholdRemoteService? _householdRemoteService;
+  final MembershipRemoteService? _membershipRemoteService;
+  final GetOrCreateHouseholdMembershipAction?
+  _getOrCreatePrivateHouseholdForUser;
 
   Future<HouseholdMembership> getOrCreatePrivateHouseholdForUser({
     required String userId,
   }) async {
-    var membership =
-        await _membershipRemoteService.getMembershipForUser(userId);
+    final getOrCreatePrivateHouseholdForUser =
+        _getOrCreatePrivateHouseholdForUser;
+
+    if (getOrCreatePrivateHouseholdForUser != null) {
+      return getOrCreatePrivateHouseholdForUser(userId: userId);
+    }
+
+    final membershipRemoteService = _membershipRemoteService!;
+    final householdRemoteService = _householdRemoteService!;
+
+    var membership = await membershipRemoteService.getMembershipForUser(userId);
 
     if (membership == null) {
-      final householdId = await _householdRemoteService.createPrivateHousehold(
+      final householdId = await householdRemoteService.createPrivateHousehold(
         createdBy: userId,
       );
 
-      await _membershipRemoteService.createMembershipForUser(
+      await membershipRemoteService.createMembershipForUser(
         userId: userId,
         householdId: householdId,
         role: 'owner',
       );
 
-      membership =
-          await _membershipRemoteService.getMembershipForUser(userId);
+      membership = await membershipRemoteService.getMembershipForUser(userId);
     }
 
     if (membership == null) {
@@ -58,7 +79,7 @@ class HouseholdRepository {
       throw StateError('Membership hat keine Household-ID.');
     }
 
-    final household = await _householdRemoteService.getHouseholdById(
+    final household = await householdRemoteService.getHouseholdById(
       membership.householdId,
     );
 
@@ -66,9 +87,6 @@ class HouseholdRepository {
       throw StateError('Haushalt konnte nicht geladen werden.');
     }
 
-    return HouseholdMembership(
-      household: household,
-      membership: membership,
-    );
+    return HouseholdMembership(household: household, membership: membership);
   }
 }

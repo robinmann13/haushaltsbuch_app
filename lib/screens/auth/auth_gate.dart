@@ -1,7 +1,8 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
+import '../../models/auth_user.dart';
 import '../../repositories/auth_repository.dart';
+import '../../repositories/entry_repository.dart';
 import '../../repositories/household_repository.dart';
 import '../home/home_screen.dart';
 import 'login_screen.dart';
@@ -10,11 +11,14 @@ class AuthGate extends StatelessWidget {
   const AuthGate({
     super.key,
     AuthRepository? authRepository,
+    EntryRepository? entryRepository,
     HouseholdRepository? householdRepository,
   }) : _authRepository = authRepository,
+       _entryRepository = entryRepository,
        _householdRepository = householdRepository;
 
   final AuthRepository? _authRepository;
+  final EntryRepository? _entryRepository;
   final HouseholdRepository? _householdRepository;
 
   @override
@@ -22,8 +26,8 @@ class AuthGate extends StatelessWidget {
     final authRepository = _authRepository ?? AuthRepository();
     final householdRepository = _householdRepository ?? HouseholdRepository();
 
-    return StreamBuilder<User?>(
-      stream: authRepository.authStateChanges,
+    return StreamBuilder<AuthUser?>(
+      stream: authRepository.authUserChanges,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Scaffold(
@@ -39,6 +43,7 @@ class AuthGate extends StatelessWidget {
 
         return _HouseholdLoader(
           authRepository: authRepository,
+          entryRepository: _entryRepository,
           householdRepository: householdRepository,
           user: user,
         );
@@ -50,13 +55,15 @@ class AuthGate extends StatelessWidget {
 class _HouseholdLoader extends StatefulWidget {
   const _HouseholdLoader({
     required this.authRepository,
+    this.entryRepository,
     required this.householdRepository,
     required this.user,
   });
 
   final AuthRepository authRepository;
+  final EntryRepository? entryRepository;
   final HouseholdRepository householdRepository;
-  final User user;
+  final AuthUser user;
 
   @override
   State<_HouseholdLoader> createState() => _HouseholdLoaderState();
@@ -75,14 +82,14 @@ class _HouseholdLoaderState extends State<_HouseholdLoader> {
   void didUpdateWidget(_HouseholdLoader oldWidget) {
     super.didUpdateWidget(oldWidget);
 
-    if (oldWidget.user.uid != widget.user.uid) {
+    if (oldWidget.user.id != widget.user.id) {
       _loadHouseholdMembership();
     }
   }
 
   void _loadHouseholdMembership() {
     _householdMembershipFuture = widget.householdRepository
-        .getOrCreatePrivateHouseholdForUser(userId: widget.user.uid);
+        .getOrCreatePrivateHouseholdForUser(userId: widget.user.id);
   }
 
   void _retry() {
@@ -142,8 +149,9 @@ class _HouseholdLoaderState extends State<_HouseholdLoader> {
 
         return HomeScreen(
           authRepository: widget.authRepository,
+          entryRepository: widget.entryRepository,
           householdMembership: householdMembership,
-          userId: widget.user.uid,
+          userId: widget.user.id,
           userDisplayName: widget.user.displayName,
           userEmail: widget.user.email,
         );

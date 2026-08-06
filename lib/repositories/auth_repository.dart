@@ -1,5 +1,4 @@
-import 'package:firebase_auth/firebase_auth.dart';
-
+import '../models/auth_user.dart';
 import '../services/auth/auth_service.dart';
 
 typedef AuthCredentialsAction =
@@ -8,50 +7,50 @@ typedef AuthCredentialsAction =
 class AuthRepository {
   AuthRepository({AuthService? authService})
     : _authService = authService ?? AuthService(),
-      _authStateChanges = null,
-      _currentUser = null,
+      _authUserChanges = null,
+      _currentAuthUser = null,
       _signIn = null,
       _register = null,
       _signOut = null;
 
   AuthRepository.test({
-    Stream<User?> Function()? authStateChanges,
-    User? Function()? currentUser,
+    Stream<AuthUser?> Function()? authUserChanges,
+    AuthUser? Function()? currentAuthUser,
     AuthCredentialsAction? signIn,
     AuthCredentialsAction? register,
     Future<void> Function()? signOut,
   }) : _authService = null,
-       _authStateChanges = authStateChanges ?? (() => const Stream.empty()),
-       _currentUser = currentUser ?? (() => null),
+       _authUserChanges = authUserChanges ?? (() => const Stream.empty()),
+       _currentAuthUser = currentAuthUser ?? (() => null),
        _signIn = signIn ?? (({required email, required password}) async {}),
        _register = register ?? (({required email, required password}) async {}),
        _signOut = signOut ?? (() async {});
 
   final AuthService? _authService;
-  final Stream<User?> Function()? _authStateChanges;
-  final User? Function()? _currentUser;
+  final Stream<AuthUser?> Function()? _authUserChanges;
+  final AuthUser? Function()? _currentAuthUser;
   final AuthCredentialsAction? _signIn;
   final AuthCredentialsAction? _register;
   final Future<void> Function()? _signOut;
 
-  Stream<User?> get authStateChanges {
-    final authStateChanges = _authStateChanges;
+  Stream<AuthUser?> get authUserChanges {
+    final authUserChanges = _authUserChanges;
 
-    if (authStateChanges != null) {
-      return authStateChanges();
+    if (authUserChanges != null) {
+      return authUserChanges();
     }
 
-    return _authService!.authStateChanges;
+    return _authService!.authUserChanges;
   }
 
-  User? get currentUser {
-    final currentUser = _currentUser;
+  AuthUser? get currentAuthUser {
+    final currentAuthUser = _currentAuthUser;
 
-    if (currentUser != null) {
-      return currentUser();
+    if (currentAuthUser != null) {
+      return currentAuthUser();
     }
 
-    return _authService!.currentUser;
+    return _authService!.currentAuthUser;
   }
 
   Future<void> signIn({required String email, required String password}) async {

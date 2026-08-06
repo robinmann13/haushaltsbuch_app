@@ -75,6 +75,8 @@ Akzeptanz:
 - Kategorie-Summen, Monatsfilter und Kategorie-Filter sind getestet: erledigt
 - Home-Screen zeigt Summary, Liste und Kategorie-Filter mit Fake-Daten:
   erledigt
+- AuthGate-Startpfade fuer Login, Home und Household-Fehler sind getestet:
+  erledigt
 - manuelle Checkliste bleibt als Backup dokumentiert
 
 ## Milestone 3: App-Struktur und Navigation ordnen
