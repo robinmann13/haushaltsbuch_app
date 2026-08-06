@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:haushaltsbuch_app/models/entry.dart';
@@ -43,31 +45,10 @@ void main() {
       ),
     ];
 
-    await tester.pumpWidget(
-      MaterialApp(
-        home: HomeScreen(
-          authRepository: AuthRepository.test(),
-          entryRepository: EntryRepository.test(
-            watchTransactionsForHousehold: (_) => Stream.value(transactions),
-          ),
-          householdMembership: const HouseholdMembership(
-            household: Household(
-              id: 'household-1',
-              name: 'Privat',
-              createdBy: 'user-1',
-            ),
-            membership: UserMembership(
-              id: 'membership-1',
-              userId: 'user-1',
-              householdId: 'household-1',
-              role: 'owner',
-              aktiv: true,
-            ),
-          ),
-          userId: 'user-1',
-          userEmail: 'robin@example.com',
-          userDisplayName: 'Robin',
-        ),
+    await _pumpHomeScreen(
+      tester,
+      entryRepository: EntryRepository.test(
+        watchTransactionsForHousehold: (_) => Stream.value(transactions),
       ),
     );
     await tester.pump();
@@ -95,6 +76,80 @@ void main() {
     expect(find.text('Filter aus'), findsNothing);
     expect(find.text('Supermarkt'), findsOneWidget);
   });
+
+  testWidgets('shows loading while transactions are waiting', (tester) async {
+    final controller = StreamController<List<HouseholdTransaction>>();
+
+    await _pumpHomeScreen(
+      tester,
+      entryRepository: EntryRepository.test(
+        watchTransactionsForHousehold: (_) => controller.stream,
+      ),
+    );
+    await tester.pump();
+
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+
+    await controller.close();
+  });
+
+  testWidgets('shows empty state when selected month has no transactions', (
+    tester,
+  ) async {
+    await _pumpHomeScreen(
+      tester,
+      entryRepository: EntryRepository.test(
+        watchTransactionsForHousehold: (_) => Stream.value(const []),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('Keine Buchungen in diesem Monat.'), findsOneWidget);
+  });
+
+  testWidgets('shows stream errors', (tester) async {
+    await _pumpHomeScreen(
+      tester,
+      entryRepository: EntryRepository.test(
+        watchTransactionsForHousehold: (_) =>
+            Stream.error(StateError('Transactions unavailable')),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.textContaining('Transactions unavailable'), findsOneWidget);
+  });
+}
+
+Future<void> _pumpHomeScreen(
+  WidgetTester tester, {
+  required EntryRepository entryRepository,
+}) {
+  return tester.pumpWidget(
+    MaterialApp(
+      home: HomeScreen(
+        authRepository: AuthRepository.test(),
+        entryRepository: entryRepository,
+        householdMembership: const HouseholdMembership(
+          household: Household(
+            id: 'household-1',
+            name: 'Privat',
+            createdBy: 'user-1',
+          ),
+          membership: UserMembership(
+            id: 'membership-1',
+            userId: 'user-1',
+            householdId: 'household-1',
+            role: 'owner',
+            aktiv: true,
+          ),
+        ),
+        userId: 'user-1',
+        userEmail: 'robin@example.com',
+        userDisplayName: 'Robin',
+      ),
+    ),
+  );
 }
 
 HouseholdTransaction _transaction({

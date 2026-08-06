@@ -78,6 +78,7 @@ Akzeptanz:
 - AuthGate-Startpfade fuer Login, Home und Household-Fehler sind getestet:
   erledigt
 - Buchungsdialog validiert Betrag/Datum und speichert Einnahmen: erledigt
+- Home-Screen Lade-, Leer- und Fehlerzustaende sind getestet: erledigt
 - manuelle Checkliste bleibt als Backup dokumentiert
 
 ## Milestone 3: App-Struktur und Navigation ordnen
