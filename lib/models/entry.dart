@@ -22,6 +22,7 @@ class HouseholdTransaction {
     required this.type,
     required this.amountCent,
     required this.category,
+    required this.person,
     required this.date,
     required this.yearMonth,
     this.note,
@@ -35,6 +36,7 @@ class HouseholdTransaction {
   final TransactionType type;
   final int amountCent;
   final String category;
+  final String person;
   final DateTime date;
   final String yearMonth;
   final String? note;
@@ -54,6 +56,7 @@ class HouseholdTransaction {
       type: TransactionType.fromValue(data['type'] as String? ?? 'expense'),
       amountCent: data['amountCent'] as int? ?? 0,
       category: data['category'] as String? ?? '',
+      person: data['person'] as String? ?? '',
       date: date,
       yearMonth: data['yearMonth'] as String? ?? _yearMonthFromDate(date),
       note: data['note'] as String?,

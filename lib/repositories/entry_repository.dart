@@ -3,7 +3,7 @@ import '../services/remote/entry_remote_service.dart';
 
 class EntryRepository {
   EntryRepository({EntryRemoteService? entryRemoteService})
-      : _entryRemoteService = entryRemoteService ?? EntryRemoteService();
+    : _entryRemoteService = entryRemoteService ?? EntryRemoteService();
 
   final EntryRemoteService _entryRemoteService;
 
@@ -25,6 +25,7 @@ class EntryRepository {
     required TransactionType type,
     required int amountCent,
     required String category,
+    required String person,
     required DateTime date,
     String? note,
   }) {
@@ -34,6 +35,7 @@ class EntryRepository {
       type: type,
       amountCent: amountCent,
       category: category,
+      person: person,
       date: date,
       note: note,
     );
@@ -45,6 +47,7 @@ class EntryRepository {
     required TransactionType type,
     required int amountCent,
     required String category,
+    required String person,
     required DateTime date,
     String? note,
   }) {
@@ -54,6 +57,7 @@ class EntryRepository {
       type: type,
       amountCent: amountCent,
       category: category,
+      person: person,
       date: date,
       note: note,
     );

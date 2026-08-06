@@ -4,7 +4,7 @@ import '../../models/entry.dart';
 
 class EntryRemoteService {
   EntryRemoteService({FirebaseFirestore? firestore})
-      : _firestore = firestore ?? FirebaseFirestore.instance;
+    : _firestore = firestore ?? FirebaseFirestore.instance;
 
   final FirebaseFirestore _firestore;
 
@@ -22,18 +22,17 @@ class EntryRemoteService {
         .orderBy('date', descending: true)
         .snapshots()
         .map(
-          (snapshot) => snapshot.docs
-              .map(HouseholdTransaction.fromFirestore)
-              .toList(),
+          (snapshot) =>
+              snapshot.docs.map(HouseholdTransaction.fromFirestore).toList(),
         );
   }
 
   Future<List<HouseholdTransaction>> getTransactionsForHousehold(
     String householdId,
   ) async {
-    final snapshot = await _entries(householdId)
-        .orderBy('date', descending: true)
-        .get();
+    final snapshot = await _entries(
+      householdId,
+    ).orderBy('date', descending: true).get();
 
     return snapshot.docs.map(HouseholdTransaction.fromFirestore).toList();
   }
@@ -44,6 +43,7 @@ class EntryRemoteService {
     required TransactionType type,
     required int amountCent,
     required String category,
+    required String person,
     required DateTime date,
     String? note,
   }) async {
@@ -56,6 +56,7 @@ class EntryRemoteService {
       'type': type.value,
       'amountCent': amountCent,
       'category': category.trim(),
+      'person': person.trim(),
       'date': Timestamp.fromDate(date),
       'yearMonth': yearMonthFromDate(date),
       if (cleanNote != null && cleanNote.isNotEmpty) 'note': cleanNote,
@@ -72,6 +73,7 @@ class EntryRemoteService {
     required TransactionType type,
     required int amountCent,
     required String category,
+    required String person,
     required DateTime date,
     String? note,
   }) {
@@ -81,6 +83,7 @@ class EntryRemoteService {
       'type': type.value,
       'amountCent': amountCent,
       'category': category.trim(),
+      'person': person.trim(),
       'date': Timestamp.fromDate(date),
       'yearMonth': yearMonthFromDate(date),
       'note': cleanNote == null || cleanNote.isEmpty

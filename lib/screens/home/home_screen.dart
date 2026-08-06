@@ -27,6 +27,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   late DateTime _selectedMonth;
+  String? _selectedExpenseCategory;
 
   @override
   void initState() {
@@ -35,15 +36,45 @@ class _HomeScreenState extends State<HomeScreen> {
     _selectedMonth = DateTime(now.year, now.month);
   }
 
+  String get _defaultPerson {
+    final displayName = widget.user.displayName;
+
+    if (displayName != null && displayName.trim().isNotEmpty) {
+      return displayName.trim();
+    }
+
+    final email = widget.user.email;
+
+    if (email != null && email.trim().isNotEmpty) {
+      return email.trim();
+    }
+
+    return widget.user.uid;
+  }
+
   void _goToPreviousMonth() {
     setState(() {
       _selectedMonth = DateTime(_selectedMonth.year, _selectedMonth.month - 1);
+      _selectedExpenseCategory = null;
     });
   }
 
   void _goToNextMonth() {
     setState(() {
       _selectedMonth = DateTime(_selectedMonth.year, _selectedMonth.month + 1);
+      _selectedExpenseCategory = null;
+    });
+  }
+
+  void _setExpenseCategoryFilter(String category) {
+    setState(() {
+      _selectedExpenseCategory = category;
+    });
+  }
+
+  void _clearExpenseCategoryFilter() {
+    setState(() {
+      _selectedExpenseCategory = null;
     });
   }
 
@@ -64,107 +95,130 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ],
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              'Angemeldet',
-              style: Theme.of(context).textTheme.headlineSmall,
-            ),
-            if (email != null) Text('E-Mail: $email'),
-            Text('Household-ID: ${household.id}'),
-            Text('Rolle: ${membership.role}'),
-            const SizedBox(height: 16),
-            FilledButton(
-              onPressed: () => _openAddTransactionDialog(context),
-              child: const Text('Buchung hinzufuegen'),
-            ),
-            const SizedBox(height: 16),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                IconButton(
-                  onPressed: _goToPreviousMonth,
-                  icon: const Icon(Icons.chevron_left),
-                  tooltip: 'Vorheriger Monat',
-                ),
-                Text(
-                  selectedYearMonth,
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                IconButton(
-                  onPressed: _goToNextMonth,
-                  icon: const Icon(Icons.chevron_right),
-                  tooltip: 'Naechster Monat',
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Expanded(
-              child: StreamBuilder<List<HouseholdTransaction>>(
-                stream: widget._entryRepository.watchTransactionsForHousehold(
-                  household.id,
-                ),
-                builder: (context, snapshot) {
-                  if (snapshot.connectionState == ConnectionState.waiting) {
-                    return const Center(child: CircularProgressIndicator());
-                  }
-
-                  if (snapshot.hasError) {
-                    return Center(child: Text(snapshot.error.toString()));
-                  }
-
-                  final transactions =
-                      snapshot.data ?? const <HouseholdTransaction>[];
-                  final monthlyTransactions = transactions
-                      .where(
-                        (transaction) =>
-                            transaction.yearMonth == selectedYearMonth,
-                      )
-                      .toList()
-                    ..sort((a, b) => b.date.compareTo(a.date));
-                  final summary =
-                      _MonthSummary.fromTransactions(monthlyTransactions);
-
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      _MonthSummaryView(summary: summary),
-                      const SizedBox(height: 12),
-                      Expanded(
-                        child: monthlyTransactions.isEmpty
-                            ? const Center(
-                                child: Text(
-                                  'Keine Buchungen in diesem Monat.',
-                                ),
-                              )
-                            : ListView.separated(
-                                itemCount: monthlyTransactions.length,
-                                separatorBuilder: (context, index) =>
-                                    const Divider(height: 1),
-                                itemBuilder: (context, index) {
-                                  return _TransactionTile(
-                                    transaction: monthlyTransactions[index],
-                                    onEdit: () => _openEditTransactionDialog(
-                                      context,
-                                      monthlyTransactions[index],
-                                    ),
-                                    onDelete: () => _confirmDeleteTransaction(
-                                      context,
-                                      monthlyTransactions[index],
-                                    ),
-                                  );
-                                },
-                              ),
-                      ),
-                    ],
-                  );
-                },
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => _openAddTransactionDialog(context),
+        icon: const Icon(Icons.add),
+        label: const Text('Neue Ausgabe'),
+      ),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text('Angemeldet', style: Theme.of(context).textTheme.titleLarge),
+              if (email != null) Text('E-Mail: $email'),
+              Text('Household-ID: ${household.id}'),
+              Text('Rolle: ${membership.role}'),
+              const SizedBox(height: 12),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  IconButton(
+                    onPressed: _goToPreviousMonth,
+                    icon: const Icon(Icons.chevron_left),
+                    tooltip: 'Vorheriger Monat',
+                  ),
+                  Text(
+                    selectedYearMonth,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  IconButton(
+                    onPressed: _goToNextMonth,
+                    icon: const Icon(Icons.chevron_right),
+                    tooltip: 'Naechster Monat',
+                  ),
+                ],
               ),
-            ),
-          ],
+              const SizedBox(height: 8),
+              Expanded(
+                child: StreamBuilder<List<HouseholdTransaction>>(
+                  stream: widget._entryRepository.watchTransactionsForHousehold(
+                    household.id,
+                  ),
+                  builder: (context, snapshot) {
+                    if (snapshot.connectionState == ConnectionState.waiting) {
+                      return const Center(child: CircularProgressIndicator());
+                    }
+
+                    if (snapshot.hasError) {
+                      return Center(child: Text(snapshot.error.toString()));
+                    }
+
+                    final transactions =
+                        snapshot.data ?? const <HouseholdTransaction>[];
+                    final monthlyTransactions =
+                        transactions
+                            .where(
+                              (transaction) =>
+                                  transaction.yearMonth == selectedYearMonth,
+                            )
+                            .toList()
+                          ..sort((a, b) => b.date.compareTo(a.date));
+                    final summary = _MonthSummary.fromTransactions(
+                      monthlyTransactions,
+                    );
+                    final visibleTransactions = _selectedExpenseCategory == null
+                        ? monthlyTransactions
+                        : monthlyTransactions
+                              .where(
+                                (transaction) =>
+                                    transaction.type ==
+                                        TransactionType.expense &&
+                                    transaction.category ==
+                                        _selectedExpenseCategory,
+                              )
+                              .toList();
+
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _MonthSummaryView(
+                          selectedCategory: _selectedExpenseCategory,
+                          summary: summary,
+                          onCategorySelected: _setExpenseCategoryFilter,
+                          onClearCategory: _clearExpenseCategoryFilter,
+                        ),
+                        const SizedBox(height: 12),
+                        Expanded(
+                          child: visibleTransactions.isEmpty
+                              ? Center(
+                                  child: Text(
+                                    _selectedExpenseCategory == null
+                                        ? 'Keine Buchungen in diesem Monat.'
+                                        : 'Keine Ausgaben fuer diese Kategorie.',
+                                  ),
+                                )
+                              : ListView.separated(
+                                  padding: const EdgeInsets.only(bottom: 88),
+                                  itemCount: visibleTransactions.length,
+                                  separatorBuilder: (context, index) =>
+                                      const Divider(height: 1),
+                                  itemBuilder: (context, index) {
+                                    final transaction =
+                                        visibleTransactions[index];
+
+                                    return _TransactionTile(
+                                      transaction: transaction,
+                                      onEdit: () => _openEditTransactionDialog(
+                                        context,
+                                        transaction,
+                                      ),
+                                      onDelete: () => _confirmDeleteTransaction(
+                                        context,
+                                        transaction,
+                                      ),
+                                    );
+                                  },
+                                ),
+                        ),
+                      ],
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -173,11 +227,12 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _openAddTransactionDialog(BuildContext context) {
     return showDialog<void>(
       context: context,
-      builder: (context) => _AddTransactionDialog(
+      builder: (context) => _EntryFormDialog(
         entryRepository: widget._entryRepository,
         householdId: widget.householdMembership.household.id,
         userId: widget.user.uid,
-        initialDate: _selectedMonth,
+        initialDate: DateTime.now(),
+        initialPerson: _defaultPerson,
       ),
     );
   }
@@ -188,11 +243,12 @@ class _HomeScreenState extends State<HomeScreen> {
   ) {
     return showDialog<void>(
       context: context,
-      builder: (context) => _AddTransactionDialog(
+      builder: (context) => _EntryFormDialog(
         entryRepository: widget._entryRepository,
         householdId: widget.householdMembership.household.id,
         userId: widget.user.uid,
         initialDate: transaction.date,
+        initialPerson: _defaultPerson,
         transaction: transaction,
       ),
     );
@@ -235,9 +291,9 @@ class _HomeScreenState extends State<HomeScreen> {
       );
     } catch (e) {
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.toString())),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(e.toString())));
     }
   }
 }
@@ -246,10 +302,12 @@ class _MonthSummary {
   const _MonthSummary({
     required this.incomeCent,
     required this.expenseCent,
+    required this.expenseCategories,
   });
 
   final int incomeCent;
   final int expenseCent;
+  final List<_CategoryExpenseSummary> expenseCategories;
 
   int get balanceCent => incomeCent - expenseCent;
 
@@ -258,6 +316,7 @@ class _MonthSummary {
   ) {
     var incomeCent = 0;
     var expenseCent = 0;
+    final categories = <String, _MutableCategoryExpenseSummary>{};
 
     for (final transaction in transactions) {
       switch (transaction.type) {
@@ -265,23 +324,72 @@ class _MonthSummary {
           incomeCent += transaction.amountCent;
         case TransactionType.expense:
           expenseCent += transaction.amountCent;
+          final summary = categories.putIfAbsent(
+            transaction.category,
+            () => _MutableCategoryExpenseSummary(transaction.category),
+          );
+          summary.amountCent += transaction.amountCent;
+          summary.count += 1;
       }
     }
+
+    final expenseCategories =
+        categories.values
+            .map(
+              (summary) => _CategoryExpenseSummary(
+                amountCent: summary.amountCent,
+                category: summary.category,
+                count: summary.count,
+              ),
+            )
+            .toList()
+          ..sort((a, b) => b.amountCent.compareTo(a.amountCent));
 
     return _MonthSummary(
       incomeCent: incomeCent,
       expenseCent: expenseCent,
+      expenseCategories: expenseCategories,
     );
   }
 }
 
+class _MutableCategoryExpenseSummary {
+  _MutableCategoryExpenseSummary(this.category);
+
+  final String category;
+  int amountCent = 0;
+  int count = 0;
+}
+
+class _CategoryExpenseSummary {
+  const _CategoryExpenseSummary({
+    required this.amountCent,
+    required this.category,
+    required this.count,
+  });
+
+  final int amountCent;
+  final String category;
+  final int count;
+}
+
 class _MonthSummaryView extends StatelessWidget {
-  const _MonthSummaryView({required this.summary});
+  const _MonthSummaryView({
+    required this.summary,
+    required this.onCategorySelected,
+    required this.onClearCategory,
+    this.selectedCategory,
+  });
 
   final _MonthSummary summary;
+  final ValueChanged<String> onCategorySelected;
+  final VoidCallback onClearCategory;
+  final String? selectedCategory;
 
   @override
   Widget build(BuildContext context) {
+    final categories = summary.expenseCategories;
+
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(12),
@@ -289,8 +397,13 @@ class _MonthSummaryView extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'Monatsuebersicht',
+              'Monatsausgaben',
               style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              _formatAmount(summary.expenseCent),
+              style: Theme.of(context).textTheme.headlineSmall,
             ),
             const SizedBox(height: 8),
             Wrap(
@@ -298,10 +411,80 @@ class _MonthSummaryView extends StatelessWidget {
               runSpacing: 8,
               children: [
                 Text('Einnahmen: ${_formatAmount(summary.incomeCent)}'),
-                Text('Ausgaben: ${_formatAmount(summary.expenseCent)}'),
                 Text('Saldo: ${_formatAmount(summary.balanceCent)}'),
               ],
             ),
+            const SizedBox(height: 12),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'Ausgaben je Kategorie',
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+                if (selectedCategory != null)
+                  TextButton(
+                    onPressed: onClearCategory,
+                    child: const Text('Filter aus'),
+                  ),
+              ],
+            ),
+            if (categories.isEmpty)
+              const Text('Keine Ausgaben in diesem Monat.')
+            else
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxHeight: 180),
+                child: SingleChildScrollView(
+                  child: Column(
+                    children: categories
+                        .map(
+                          (category) => _CategoryExpenseRow(
+                            category: category,
+                            isSelected: category.category == selectedCategory,
+                            onTap: () => onCategorySelected(category.category),
+                          ),
+                        )
+                        .toList(),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _CategoryExpenseRow extends StatelessWidget {
+  const _CategoryExpenseRow({
+    required this.category,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  final _CategoryExpenseSummary category;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(8),
+      child: Container(
+        margin: const EdgeInsets.only(top: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+        decoration: BoxDecoration(
+          color: isSelected ? colorScheme.primaryContainer : null,
+          border: Border.all(color: colorScheme.outlineVariant),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Row(
+          children: [
+            Expanded(child: Text('${category.category} (${category.count})')),
+            Text(_formatAmount(category.amountCent)),
           ],
         ),
       ),
@@ -323,20 +506,30 @@ class _TransactionTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final note = transaction.note;
+    final person = transaction.person;
+    final hasSubtitle = person.isNotEmpty || (note != null && note.isNotEmpty);
 
     return ListTile(
       title: Text(
         '${_formatDate(transaction.date)} - ${transaction.type.value} - '
         '${transaction.category}',
       ),
-      subtitle: note == null || note.isEmpty ? null : Text(note),
+      subtitle: hasSubtitle
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (person.isNotEmpty) Text('Person: $person'),
+                if (note != null && note.isNotEmpty) Text(note),
+              ],
+            )
+          : null,
       onTap: onEdit,
       leading: IconButton(
         onPressed: onEdit,
         icon: const Icon(Icons.edit),
         tooltip: 'Bearbeiten',
       ),
-      isThreeLine: note != null && note.isNotEmpty,
+      isThreeLine: hasSubtitle,
       trailing: Wrap(
         spacing: 8,
         crossAxisAlignment: WrapCrossAlignment.center,
@@ -353,12 +546,13 @@ class _TransactionTile extends StatelessWidget {
   }
 }
 
-class _AddTransactionDialog extends StatefulWidget {
-  const _AddTransactionDialog({
+class _EntryFormDialog extends StatefulWidget {
+  const _EntryFormDialog({
     required this.entryRepository,
     required this.householdId,
     required this.userId,
     required this.initialDate,
+    required this.initialPerson,
     this.transaction,
   });
 
@@ -366,16 +560,18 @@ class _AddTransactionDialog extends StatefulWidget {
   final String householdId;
   final String userId;
   final DateTime initialDate;
+  final String initialPerson;
   final HouseholdTransaction? transaction;
 
   @override
-  State<_AddTransactionDialog> createState() => _AddTransactionDialogState();
+  State<_EntryFormDialog> createState() => _EntryFormDialogState();
 }
 
-class _AddTransactionDialogState extends State<_AddTransactionDialog> {
+class _EntryFormDialogState extends State<_EntryFormDialog> {
   final _amountController = TextEditingController();
   final _dateController = TextEditingController();
   final _noteController = TextEditingController();
+  final _personController = TextEditingController();
   TransactionType _type = TransactionType.expense;
   late String _category;
   bool _isSaving = false;
@@ -390,6 +586,7 @@ class _AddTransactionDialogState extends State<_AddTransactionDialog> {
     if (transaction == null) {
       _category = defaultCategoryForTransactionType(_type);
       _dateController.text = _formatDate(widget.initialDate);
+      _personController.text = widget.initialPerson;
     } else {
       _type = transaction.type;
       _category = transaction.category.isEmpty
@@ -398,6 +595,9 @@ class _AddTransactionDialogState extends State<_AddTransactionDialog> {
       _amountController.text = _formatAmountForInput(transaction.amountCent);
       _dateController.text = _formatDate(transaction.date);
       _noteController.text = transaction.note ?? '';
+      _personController.text = transaction.person.isEmpty
+          ? widget.initialPerson
+          : transaction.person;
     }
   }
 
@@ -406,12 +606,14 @@ class _AddTransactionDialogState extends State<_AddTransactionDialog> {
     _amountController.dispose();
     _dateController.dispose();
     _noteController.dispose();
+    _personController.dispose();
     super.dispose();
   }
 
   Future<void> _save() async {
     final amountCent = _parseAmountCent(_amountController.text);
     final date = DateTime.tryParse(_dateController.text.trim());
+    final person = _personController.text.trim();
 
     if (amountCent == null || amountCent <= 0) {
       _showError('Bitte einen gueltigen Betrag eingeben.');
@@ -420,6 +622,11 @@ class _AddTransactionDialogState extends State<_AddTransactionDialog> {
 
     if (_category.isEmpty) {
       _showError('Bitte eine Kategorie eingeben.');
+      return;
+    }
+
+    if (person.isEmpty) {
+      _showError('Bitte eine Person eingeben.');
       return;
     }
 
@@ -442,6 +649,7 @@ class _AddTransactionDialogState extends State<_AddTransactionDialog> {
           type: _type,
           amountCent: amountCent,
           category: _category,
+          person: person,
           date: date,
           note: _noteController.text,
         );
@@ -452,6 +660,7 @@ class _AddTransactionDialogState extends State<_AddTransactionDialog> {
           type: _type,
           amountCent: amountCent,
           category: _category,
+          person: person,
           date: date,
           note: _noteController.text,
         );
@@ -482,14 +691,14 @@ class _AddTransactionDialogState extends State<_AddTransactionDialog> {
   }
 
   void _showError(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   Future<void> _pickDate() async {
-    final initialDate = DateTime.tryParse(_dateController.text.trim()) ??
-        DateTime.now();
+    final initialDate =
+        DateTime.tryParse(_dateController.text.trim()) ?? DateTime.now();
 
     final pickedDate = await showDatePicker(
       context: context,
@@ -503,98 +712,139 @@ class _AddTransactionDialogState extends State<_AddTransactionDialog> {
     }
   }
 
+  void _applyNoteSuggestion(String suggestion) {
+    _noteController.text = suggestion;
+  }
+
+  void _changeType(TransactionType type) {
+    setState(() {
+      _type = type;
+      _category = defaultCategoryForTransactionType(type);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
+    final noteSuggestions = noteSuggestionsForCategory(_category);
+
     return AlertDialog(
-      title: Text(_isEditing ? 'Buchung bearbeiten' : 'Buchung hinzufuegen'),
-      content: SingleChildScrollView(
-        child: SizedBox(
-          width: 360,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              DropdownButtonFormField<TransactionType>(
-                initialValue: _type,
-                decoration: const InputDecoration(labelText: 'Typ'),
-                items: const [
-                  DropdownMenuItem(
-                    value: TransactionType.expense,
-                    child: Text('expense'),
+      insetPadding: const EdgeInsets.all(16),
+      title: Text(_isEditing ? 'Buchung bearbeiten' : 'Neue Ausgabe'),
+      content: SafeArea(
+        child: SingleChildScrollView(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 420),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                TextField(
+                  autofocus: true,
+                  controller: _amountController,
+                  enabled: !_isSaving,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
                   ),
-                  DropdownMenuItem(
-                    value: TransactionType.income,
-                    child: Text('income'),
+                  decoration: const InputDecoration(
+                    labelText: 'Betrag',
+                    hintText: '12,50',
                   ),
+                ),
+                const SizedBox(height: 12),
+                SegmentedButton<TransactionType>(
+                  segments: const [
+                    ButtonSegment(
+                      value: TransactionType.expense,
+                      label: Text('Ausgabe'),
+                    ),
+                    ButtonSegment(
+                      value: TransactionType.income,
+                      label: Text('Einnahme'),
+                    ),
+                  ],
+                  selected: {_type},
+                  onSelectionChanged: _isSaving
+                      ? null
+                      : (selection) => _changeType(selection.first),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  'Kategorie',
+                  style: Theme.of(context).textTheme.labelLarge,
+                ),
+                const SizedBox(height: 6),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: _availableCategories
+                      .map(
+                        (category) => ChoiceChip(
+                          label: Text(category),
+                          selected: _category == category,
+                          onSelected: _isSaving
+                              ? null
+                              : (selected) {
+                                  if (selected) {
+                                    setState(() {
+                                      _category = category;
+                                    });
+                                  }
+                                },
+                        ),
+                      )
+                      .toList(),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: _personController,
+                  enabled: !_isSaving,
+                  decoration: const InputDecoration(labelText: 'Person'),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: _dateController,
+                  enabled: !_isSaving,
+                  decoration: InputDecoration(
+                    labelText: 'Datum',
+                    hintText: '2026-06-17',
+                    suffixIcon: IconButton(
+                      onPressed: _isSaving ? null : _pickDate,
+                      icon: const Icon(Icons.calendar_today),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                if (noteSuggestions.isNotEmpty) ...[
+                  Text(
+                    'Notizvorschlaege',
+                    style: Theme.of(context).textTheme.labelLarge,
+                  ),
+                  const SizedBox(height: 6),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: noteSuggestions
+                        .map(
+                          (suggestion) => ActionChip(
+                            label: Text(suggestion),
+                            onPressed: _isSaving
+                                ? null
+                                : () => _applyNoteSuggestion(suggestion),
+                          ),
+                        )
+                        .toList(),
+                  ),
+                  const SizedBox(height: 12),
                 ],
-                onChanged: _isSaving
-                    ? null
-                    : (value) {
-                        if (value != null) {
-                          setState(() {
-                            _type = value;
-                            _category =
-                                defaultCategoryForTransactionType(value);
-                          });
-                        }
-                      },
-              ),
-              const SizedBox(height: 12),
-              DropdownButtonFormField<String>(
-                key: ValueKey(_type),
-                initialValue: _category,
-                decoration: const InputDecoration(labelText: 'Kategorie'),
-                items: _availableCategories
-                    .map(
-                      (category) => DropdownMenuItem(
-                        value: category,
-                        child: Text(category),
-                      ),
-                    )
-                    .toList(),
-                onChanged: _isSaving
-                    ? null
-                    : (value) {
-                        if (value != null) {
-                          setState(() {
-                            _category = value;
-                          });
-                        }
-                      },
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _amountController,
-                enabled: !_isSaving,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                decoration: const InputDecoration(
-                  labelText: 'Betrag',
-                  hintText: '12,50',
-                ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _dateController,
-                enabled: !_isSaving,
-                decoration: InputDecoration(
-                  labelText: 'Datum',
-                  hintText: '2026-06-16',
-                  suffixIcon: IconButton(
-                    onPressed: _isSaving ? null : _pickDate,
-                    icon: const Icon(Icons.calendar_today),
+                TextField(
+                  controller: _noteController,
+                  enabled: !_isSaving,
+                  decoration: const InputDecoration(
+                    labelText: 'Notiz optional',
                   ),
                 ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _noteController,
-                enabled: !_isSaving,
-                decoration: const InputDecoration(
-                  labelText: 'Notiz optional',
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -667,9 +917,7 @@ int? _parseAmountCent(String value) {
     return null;
   }
 
-  final cents = centsText.isEmpty
-      ? 0
-      : int.parse(centsText.padRight(2, '0'));
+  final cents = centsText.isEmpty ? 0 : int.parse(centsText.padRight(2, '0'));
 
   return euros * 100 + cents;
 }
