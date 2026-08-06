@@ -99,6 +99,121 @@ void main() {
     expect(find.text('Bitte eine Person eingeben.'), findsOneWidget);
   });
 
+  testWidgets('validates invalid amount before saving', (tester) async {
+    var createWasCalled = false;
+
+    await _pumpDialogHarness(
+      tester,
+      entryRepository: EntryRepository.test(
+        createTransaction:
+            ({
+              required householdId,
+              required userId,
+              required type,
+              required amountCent,
+              required category,
+              required person,
+              required date,
+              note,
+            }) async {
+              createWasCalled = true;
+              return 'created-entry-id';
+            },
+      ),
+    );
+
+    await _openDialog(tester);
+    await tester.enterText(find.widgetWithText(TextField, 'Betrag'), 'abc');
+    await tester.tap(find.widgetWithText(FilledButton, 'Speichern'));
+    await tester.pump();
+
+    expect(createWasCalled, isFalse);
+    expect(find.text('Bitte einen gueltigen Betrag eingeben.'), findsOneWidget);
+  });
+
+  testWidgets('validates invalid date before saving', (tester) async {
+    var createWasCalled = false;
+
+    await _pumpDialogHarness(
+      tester,
+      entryRepository: EntryRepository.test(
+        createTransaction:
+            ({
+              required householdId,
+              required userId,
+              required type,
+              required amountCent,
+              required category,
+              required person,
+              required date,
+              note,
+            }) async {
+              createWasCalled = true;
+              return 'created-entry-id';
+            },
+      ),
+    );
+
+    await _openDialog(tester);
+    await tester.enterText(find.widgetWithText(TextField, 'Betrag'), '12,50');
+    await tester.enterText(find.widgetWithText(TextField, 'Datum'), 'morgen');
+    await tester.tap(find.widgetWithText(FilledButton, 'Speichern'));
+    await tester.pump();
+
+    expect(createWasCalled, isFalse);
+    expect(
+      find.text('Bitte ein Datum im Format JJJJ-MM-TT eingeben.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('creates an income with income category', (tester) async {
+    _CreatedTransaction? createdTransaction;
+
+    await _pumpDialogHarness(
+      tester,
+      entryRepository: EntryRepository.test(
+        createTransaction:
+            ({
+              required householdId,
+              required userId,
+              required type,
+              required amountCent,
+              required category,
+              required person,
+              required date,
+              note,
+            }) async {
+              createdTransaction = _CreatedTransaction(
+                householdId: householdId,
+                userId: userId,
+                type: type,
+                amountCent: amountCent,
+                category: category,
+                person: person,
+                date: date,
+                note: note,
+              );
+
+              return 'created-entry-id';
+            },
+      ),
+    );
+
+    await _openDialog(tester);
+    await tester.enterText(find.widgetWithText(TextField, 'Betrag'), '50');
+    await tester.tap(find.text('Einnahme'));
+    await tester.pump();
+    await tester.tap(find.widgetWithText(FilledButton, 'Speichern'));
+    await tester.pumpAndSettle();
+
+    expect(createdTransaction, isNotNull);
+    expect(createdTransaction!.type, TransactionType.income);
+    expect(createdTransaction!.amountCent, 5000);
+    expect(createdTransaction!.category, 'Gehalt');
+    expect(createdTransaction!.person, 'Robin');
+  });
+
   testWidgets('updates an existing transaction', (tester) async {
     _UpdatedTransaction? updatedTransaction;
     final transaction = HouseholdTransaction(

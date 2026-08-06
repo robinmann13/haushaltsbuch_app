@@ -23,8 +23,7 @@ Die erste Test-Baseline ist hergestellt:
 - `flutter test` laeuft gruen
 - `flutter test -d chrome` laeuft gruen
 
-Der naechste Testausbau betrifft weitere Home-Screen-Fehlerzustaende und
-zusätzliche Formularvalidierungen im Buchungsdialog.
+Der naechste Testausbau betrifft weitere Home-Screen-Fehlerzustaende.
 
 ## Zielbild
 
@@ -81,7 +80,9 @@ Diese Checks gelten, bis die automatisierten Tests stehen:
 - AuthGate ohne Nutzer zeigt Login: erledigt
 - Angemeldeter Nutzer mit Haushalt zeigt Home: erledigt
 - AuthGate zeigt Household-Fehler mit Retry und Abmelden: erledigt
-- Buchungsdialog validiert leeren/ungueltigen Betrag.
+- Buchungsdialog validiert leeren/ungueltigen Betrag: erledigt
+- Buchungsdialog validiert ungueltiges Datum: erledigt
+- Buchungsdialog speichert Einnahmen mit Einnahme-Kategorie: erledigt
 
 ### Chrome-Smoke
 
