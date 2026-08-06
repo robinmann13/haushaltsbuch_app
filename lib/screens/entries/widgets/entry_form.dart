@@ -38,6 +38,7 @@ class _EntryFormState extends State<EntryForm> {
   final _dateController = TextEditingController();
   final _noteController = TextEditingController();
   final _personController = TextEditingController();
+  final _amountFocusNode = FocusNode();
   TransactionType _type = TransactionType.expense;
   late String _category;
   bool _isSaving = false;
@@ -47,15 +48,18 @@ class _EntryFormState extends State<EntryForm> {
   @override
   void initState() {
     super.initState();
+    _noteController.addListener(_handleNoteChanged);
     _fillInitialValues();
   }
 
   @override
   void dispose() {
+    _noteController.removeListener(_handleNoteChanged);
     _amountController.dispose();
     _dateController.dispose();
     _noteController.dispose();
     _personController.dispose();
+    _amountFocusNode.dispose();
     super.dispose();
   }
 
@@ -145,6 +149,7 @@ class _EntryFormState extends State<EntryForm> {
 
       if (widget.resetAfterSave) {
         setState(_fillInitialValues);
+        _amountFocusNode.requestFocus();
       }
     } catch (e) {
       if (!mounted) return;
@@ -199,6 +204,20 @@ class _EntryFormState extends State<EntryForm> {
     _noteController.text = suggestions.isEmpty ? '' : suggestions.first;
   }
 
+  void _resetNoteToDefault() {
+    setState(_applyDefaultNoteForCategory);
+  }
+
+  void _setToday() {
+    _dateController.text = _formatDate(DateTime.now());
+  }
+
+  void _handleNoteChanged() {
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
   void _changeType(TransactionType type) {
     setState(() {
       _type = type;
@@ -227,6 +246,7 @@ class _EntryFormState extends State<EntryForm> {
           children: [
             TextField(
               autofocus: true,
+              focusNode: _amountFocusNode,
               controller: _amountController,
               enabled: !_isSaving,
               keyboardType: const TextInputType.numberWithOptions(
@@ -289,9 +309,32 @@ class _EntryFormState extends State<EntryForm> {
               decoration: InputDecoration(
                 labelText: 'Datum',
                 hintText: '2026-06-17',
+                prefixIcon: IconButton(
+                  onPressed: _isSaving ? null : _setToday,
+                  icon: const Icon(Icons.today),
+                  tooltip: 'Heute',
+                ),
                 suffixIcon: IconButton(
                   onPressed: _isSaving ? null : _pickDate,
                   icon: const Icon(Icons.calendar_today),
+                  tooltip: 'Datum waehlen',
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            AnimatedSwitcher(
+              duration: const Duration(milliseconds: 150),
+              child: Align(
+                key: ValueKey(_category),
+                alignment: Alignment.centerLeft,
+                child: InputChip(
+                  avatar: const Icon(Icons.notes),
+                  label: Text(
+                    _noteController.text.trim().isEmpty
+                        ? 'Keine Notiz'
+                        : _noteController.text.trim(),
+                  ),
+                  onPressed: _isSaving ? null : _resetNoteToDefault,
                 ),
               ),
             ),

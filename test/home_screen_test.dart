@@ -133,6 +133,37 @@ void main() {
     expect(createdTransaction!.person, 'Robin');
     expect(createdTransaction!.note, 'Supermarkt');
     expect(find.text('Buchung gespeichert.'), findsOneWidget);
+    expect(
+      tester
+          .widget<TextField>(find.widgetWithText(TextField, 'Betrag'))
+          .controller!
+          .text,
+      isEmpty,
+    );
+  });
+
+  testWidgets('entry tab can reset date to today', (tester) async {
+    await _pumpHomeScreen(tester, entryRepository: EntryRepository.test());
+    await tester.pump();
+
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Datum'),
+      '2026-01-01',
+    );
+    await tester.ensureVisible(find.byTooltip('Heute'));
+    await tester.tap(find.byTooltip('Heute'));
+    await tester.pump();
+
+    final today = DateTime.now();
+    final expectedDate =
+        '${today.year}-${today.month.toString().padLeft(2, '0')}-${today.day.toString().padLeft(2, '0')}';
+    expect(
+      tester
+          .widget<TextField>(find.widgetWithText(TextField, 'Datum'))
+          .controller!
+          .text,
+      expectedDate,
+    );
   });
 
   testWidgets('shows loading while transactions are waiting', (tester) async {

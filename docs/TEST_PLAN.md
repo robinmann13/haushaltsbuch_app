@@ -92,6 +92,8 @@ Diese Checks gelten, bis die automatisierten Tests stehen:
   ersetzt durch echte MVP-Tabs
 - Home-Screen startet im Eingabe-Tab und speichert mit vorbelegter Person und
   Notiz: erledigt
+- Eingabe-Tab setzt das Datum per Heute-Shortcut zurueck und ist nach dem
+  Speichern wieder bereit fuer die naechste Buchung: erledigt
 - Auswertung zeigt Monatskategorien und Jahresausgaben: erledigt
 - Verlauf zeigt Buchungen und behaelt Bearbeiten/Loeschen: erledigt
 - AuthGate ohne Nutzer zeigt Login: erledigt
