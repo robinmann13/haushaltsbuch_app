@@ -73,6 +73,8 @@ Akzeptanz:
 - `flutter test -d chrome` laeuft fuer Unit-, Login- und Dialog-Widget-Baseline
   gruen: erledigt
 - Kategorie-Summen, Monatsfilter und Kategorie-Filter sind getestet: erledigt
+- Home-Screen zeigt Summary, Liste und Kategorie-Filter mit Fake-Daten:
+  erledigt
 - manuelle Checkliste bleibt als Backup dokumentiert
 
 ## Milestone 3: App-Struktur und Navigation ordnen

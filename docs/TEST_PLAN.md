@@ -18,12 +18,12 @@ Die erste Test-Baseline ist hergestellt:
 - Monatszusammenfassung und Kategorie-Filter werden getestet
 - der Login-Screen wird mit einem Fake-Auth-Repository getestet
 - der Buchungsdialog wird mit einem Fake-Entry-Repository getestet
+- der Home-Screen wird mit einem Fake-Entry-Repository getestet
 - `flutter test` laeuft gruen
 - `flutter test -d chrome` laeuft gruen
 
-Der naechste Testausbau betrifft AuthGate/Home-Widget-Tests mit ersetzbaren
-Firebase-Abhaengigkeiten und die UI-Anzeige der Kategorie-/Filteransicht im
-Home-Screen.
+Der naechste Testausbau betrifft AuthGate-Widget-Tests mit ersetzbaren
+Firebase-Abhaengigkeiten und weitere Home-Screen-Fehlerzustaende.
 
 ## Zielbild
 
@@ -75,6 +75,8 @@ Diese Checks gelten, bis die automatisierten Tests stehen:
   erledigt
 - Buchungsdialog validiert leere Person: erledigt
 - Buchungsdialog aktualisiert vorhandene Buchung: erledigt
+- Home-Screen zeigt Monatsausgaben, Einnahmen, Saldo und Kategorien: erledigt
+- Home-Screen filtert sichtbare Buchungen per Kategorieauswahl: erledigt
 - AuthGate ohne Nutzer zeigt Login.
 - Angemeldeter Nutzer mit Haushalt zeigt Home.
 - Buchungsdialog validiert leeren/ungueltigen Betrag.

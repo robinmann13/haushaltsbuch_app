@@ -11,8 +11,8 @@ class AuthGate extends StatelessWidget {
     super.key,
     AuthRepository? authRepository,
     HouseholdRepository? householdRepository,
-  })  : _authRepository = authRepository,
-        _householdRepository = householdRepository;
+  }) : _authRepository = authRepository,
+       _householdRepository = householdRepository;
 
   final AuthRepository? _authRepository;
   final HouseholdRepository? _householdRepository;
@@ -20,17 +20,14 @@ class AuthGate extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final authRepository = _authRepository ?? AuthRepository();
-    final householdRepository =
-        _householdRepository ?? HouseholdRepository();
+    final householdRepository = _householdRepository ?? HouseholdRepository();
 
     return StreamBuilder<User?>(
       stream: authRepository.authStateChanges,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Scaffold(
-            body: Center(
-              child: CircularProgressIndicator(),
-            ),
+            body: Center(child: CircularProgressIndicator()),
           );
         }
 
@@ -84,10 +81,8 @@ class _HouseholdLoaderState extends State<_HouseholdLoader> {
   }
 
   void _loadHouseholdMembership() {
-    _householdMembershipFuture =
-        widget.householdRepository.getOrCreatePrivateHouseholdForUser(
-      userId: widget.user.uid,
-    );
+    _householdMembershipFuture = widget.householdRepository
+        .getOrCreatePrivateHouseholdForUser(userId: widget.user.uid);
   }
 
   void _retry() {
@@ -101,17 +96,13 @@ class _HouseholdLoaderState extends State<_HouseholdLoader> {
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Scaffold(
-            body: Center(
-              child: CircularProgressIndicator(),
-            ),
+            body: Center(child: CircularProgressIndicator()),
           );
         }
 
         if (snapshot.hasError) {
           return Scaffold(
-            appBar: AppBar(
-              title: const Text('Haushaltsbuch'),
-            ),
+            appBar: AppBar(title: const Text('Haushaltsbuch')),
             body: Center(
               child: Padding(
                 padding: const EdgeInsets.all(24),
@@ -145,16 +136,16 @@ class _HouseholdLoaderState extends State<_HouseholdLoader> {
 
         if (householdMembership == null) {
           return const Scaffold(
-            body: Center(
-              child: Text('Keine Haushaltsdaten gefunden.'),
-            ),
+            body: Center(child: Text('Keine Haushaltsdaten gefunden.')),
           );
         }
 
         return HomeScreen(
           authRepository: widget.authRepository,
           householdMembership: householdMembership,
-          user: widget.user,
+          userId: widget.user.uid,
+          userDisplayName: widget.user.displayName,
+          userEmail: widget.user.email,
         );
       },
     );

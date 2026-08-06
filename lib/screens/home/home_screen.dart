@@ -1,4 +1,3 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/utils/money_utils.dart';
@@ -14,13 +13,17 @@ class HomeScreen extends StatefulWidget {
     super.key,
     required this.authRepository,
     required this.householdMembership,
-    required this.user,
+    required this.userId,
+    this.userDisplayName,
+    this.userEmail,
     EntryRepository? entryRepository,
   }) : _entryRepository = entryRepository ?? EntryRepository();
 
   final AuthRepository authRepository;
   final HouseholdMembership householdMembership;
-  final User user;
+  final String userId;
+  final String? userDisplayName;
+  final String? userEmail;
   final EntryRepository _entryRepository;
 
   @override
@@ -39,19 +42,19 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   String get _defaultPerson {
-    final displayName = widget.user.displayName;
+    final displayName = widget.userDisplayName;
 
     if (displayName != null && displayName.trim().isNotEmpty) {
       return displayName.trim();
     }
 
-    final email = widget.user.email;
+    final email = widget.userEmail;
 
     if (email != null && email.trim().isNotEmpty) {
       return email.trim();
     }
 
-    return widget.user.uid;
+    return widget.userId;
   }
 
   void _goToPreviousMonth() {
@@ -82,7 +85,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final email = widget.user.email;
+    final email = widget.userEmail;
     final household = widget.householdMembership.household;
     final membership = widget.householdMembership.membership;
     final selectedYearMonth = yearMonthFromDate(_selectedMonth);
@@ -221,7 +224,7 @@ class _HomeScreenState extends State<HomeScreen> {
       builder: (context) => EntryFormDialog(
         entryRepository: widget._entryRepository,
         householdId: widget.householdMembership.household.id,
-        userId: widget.user.uid,
+        userId: widget.userId,
         initialDate: DateTime.now(),
         initialPerson: _defaultPerson,
       ),
@@ -237,7 +240,7 @@ class _HomeScreenState extends State<HomeScreen> {
       builder: (context) => EntryFormDialog(
         entryRepository: widget._entryRepository,
         householdId: widget.householdMembership.household.id,
-        userId: widget.user.uid,
+        userId: widget.userId,
         initialDate: transaction.date,
         initialPerson: _defaultPerson,
         transaction: transaction,

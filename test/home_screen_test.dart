@@ -1,0 +1,121 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:haushaltsbuch_app/models/entry.dart';
+import 'package:haushaltsbuch_app/models/household.dart';
+import 'package:haushaltsbuch_app/models/user_membership.dart';
+import 'package:haushaltsbuch_app/repositories/auth_repository.dart';
+import 'package:haushaltsbuch_app/repositories/entry_repository.dart';
+import 'package:haushaltsbuch_app/repositories/household_repository.dart';
+import 'package:haushaltsbuch_app/screens/home/home_screen.dart';
+
+void main() {
+  testWidgets('shows month summary and filters by category', (tester) async {
+    final transactions = [
+      _transaction(
+        id: 'grocery',
+        amountCent: 1200,
+        category: '01_Lebensmittel',
+        note: 'Supermarkt',
+        date: DateTime.now(),
+      ),
+      _transaction(
+        id: 'auto',
+        amountCent: 2500,
+        category: '02_Auto',
+        note: 'Tanken',
+        date: DateTime.now().subtract(const Duration(days: 1)),
+      ),
+      _transaction(
+        id: 'income',
+        type: TransactionType.income,
+        amountCent: 5000,
+        category: 'Gehalt',
+        note: 'Lohn',
+        date: DateTime.now().subtract(const Duration(days: 2)),
+      ),
+      _transaction(
+        id: 'other-month',
+        amountCent: 9999,
+        category: '01_Lebensmittel',
+        note: 'Alter Monat',
+        date: DateTime(2026, 1, 1),
+        yearMonth: '2026-01',
+      ),
+    ];
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: HomeScreen(
+          authRepository: AuthRepository.test(),
+          entryRepository: EntryRepository.test(
+            watchTransactionsForHousehold: (_) => Stream.value(transactions),
+          ),
+          householdMembership: const HouseholdMembership(
+            household: Household(
+              id: 'household-1',
+              name: 'Privat',
+              createdBy: 'user-1',
+            ),
+            membership: UserMembership(
+              id: 'membership-1',
+              userId: 'user-1',
+              householdId: 'household-1',
+              role: 'owner',
+              aktiv: true,
+            ),
+          ),
+          userId: 'user-1',
+          userEmail: 'robin@example.com',
+          userDisplayName: 'Robin',
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('Monatsausgaben'), findsOneWidget);
+    expect(find.text('37,00'), findsOneWidget);
+    expect(find.text('Einnahmen: 50,00'), findsOneWidget);
+    expect(find.text('Saldo: 13,00'), findsOneWidget);
+    expect(find.text('02_Auto (1)'), findsOneWidget);
+    expect(find.text('01_Lebensmittel (1)'), findsOneWidget);
+    expect(find.textContaining('02_Auto'), findsWidgets);
+    expect(find.text('Supermarkt'), findsOneWidget);
+    expect(find.text('Alter Monat'), findsNothing);
+
+    await tester.tap(find.text('02_Auto (1)'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Tanken'), findsOneWidget);
+    expect(find.text('Supermarkt'), findsNothing);
+    expect(find.text('Filter aus'), findsOneWidget);
+
+    await tester.tap(find.text('Filter aus'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Filter aus'), findsNothing);
+    expect(find.text('Supermarkt'), findsOneWidget);
+  });
+}
+
+HouseholdTransaction _transaction({
+  required String id,
+  TransactionType type = TransactionType.expense,
+  required int amountCent,
+  required String category,
+  required DateTime date,
+  required String note,
+  String? yearMonth,
+}) {
+  return HouseholdTransaction(
+    id: id,
+    householdId: 'household-1',
+    userId: 'user-1',
+    type: type,
+    amountCent: amountCent,
+    category: category,
+    person: 'Robin',
+    date: date,
+    yearMonth: yearMonth ?? yearMonthFromDate(date),
+    note: note,
+  );
+}
