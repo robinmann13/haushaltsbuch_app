@@ -16,11 +16,12 @@ Die erste Test-Baseline ist hergestellt:
 - Geldlogik wird in `core/utils/money_utils.dart` getestet
 - Monats- und Kategorie-Basics werden getestet
 - der Login-Screen wird mit einem Fake-Auth-Repository getestet
+- der Buchungsdialog wird mit einem Fake-Entry-Repository getestet
 - `flutter test` laeuft gruen
 - `flutter test -d chrome` laeuft gruen
 
 Der naechste Testausbau betrifft AuthGate/Home-Widget-Tests mit ersetzbaren
-Firebase-Abhaengigkeiten.
+Firebase-Abhaengigkeiten und die Kategorie-/Filteransicht im Home-Screen.
 
 ## Zielbild
 
@@ -63,10 +64,13 @@ Diese Checks gelten, bis die automatisierten Tests stehen:
 - Login-Screen zeigt Formularaktionen: erledigt
 - Login-Screen uebergibt getrimmte E-Mail und Passwort: erledigt
 - Login-Screen oeffnet Registrierung mit Fake-Repository: erledigt
+- Buchungsdialog speichert neue Ausgabe mit Betrag, Person, Datum und Notiz:
+  erledigt
+- Buchungsdialog validiert leere Person: erledigt
+- Buchungsdialog aktualisiert vorhandene Buchung: erledigt
 - AuthGate ohne Nutzer zeigt Login.
 - Angemeldeter Nutzer mit Haushalt zeigt Home.
-- Neuer Eintrag Dialog validiert leeren Betrag.
-- Neuer Eintrag Dialog validiert leere Person.
+- Buchungsdialog validiert leeren/ungueltigen Betrag.
 
 ### Chrome-Smoke
 
