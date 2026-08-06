@@ -20,6 +20,7 @@ Die erste Test-Baseline ist hergestellt:
 - der Buchungsdialog wird mit einem Fake-Entry-Repository getestet
 - der Home-Screen wird mit einem Fake-Entry-Repository getestet
 - AuthGate wird mit Fake-Auth- und Fake-Household-Repositories getestet
+- die App-Shell wird als eigenes Navigations-Widget getestet
 - `flutter test` laeuft gruen
 - Chrome-basierte Testlaeufe sind in der aktuellen Codex/Chrome-Umgebung noch
   nicht zuverlaessig automatisiert
@@ -89,6 +90,7 @@ Diese Checks gelten, bis die automatisierten Tests stehen:
 - AuthGate ohne Nutzer zeigt Login: erledigt
 - Angemeldeter Nutzer mit Haushalt zeigt Home: erledigt
 - AuthGate zeigt Household-Fehler mit Retry und Abmelden: erledigt
+- App-Shell zeigt Titel, Inhalt und Navigationsziele: erledigt
 - Buchungsdialog validiert leeren/ungueltigen Betrag: erledigt
 - Buchungsdialog validiert ungueltiges Datum: erledigt
 - Buchungsdialog speichert Einnahmen mit Einnahme-Kategorie: erledigt

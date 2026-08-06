@@ -1,0 +1,52 @@
+import 'package:flutter/material.dart';
+
+class AppShell extends StatelessWidget {
+  const AppShell({
+    super.key,
+    required this.title,
+    required this.body,
+    this.selectedIndex = 0,
+    this.onDestinationSelected,
+  });
+
+  final String title;
+  final Widget body;
+  final int selectedIndex;
+  final ValueChanged<int>? onDestinationSelected;
+
+  static const destinations = [
+    NavigationDestination(
+      icon: Icon(Icons.dashboard_outlined),
+      selectedIcon: Icon(Icons.dashboard),
+      label: 'Uebersicht',
+    ),
+    NavigationDestination(
+      icon: Icon(Icons.receipt_long_outlined),
+      selectedIcon: Icon(Icons.receipt_long),
+      label: 'Verlauf',
+    ),
+    NavigationDestination(
+      icon: Icon(Icons.add_circle_outline),
+      selectedIcon: Icon(Icons.add_circle),
+      label: 'Neue Buchung',
+    ),
+    NavigationDestination(
+      icon: Icon(Icons.settings_outlined),
+      selectedIcon: Icon(Icons.settings),
+      label: 'Einstellungen',
+    ),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text(title)),
+      body: SafeArea(child: body),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: selectedIndex,
+        onDestinationSelected: onDestinationSelected,
+        destinations: destinations,
+      ),
+    );
+  }
+}
