@@ -103,6 +103,7 @@ Umfang:
 - Auswertung mit Monat und Jahr anbinden: erledigt
 - Verlauf mit Bearbeiten und Loeschen anbinden: erledigt
 - Verlauf mit Monatssummen und Typ-Filter verbessern: erledigt
+- Listen-Tab fuer Einkauf und To-do vorbereiten: erledigt
 - Settings-Grundlage mit Konto, Haushalt und Abmelden anbinden: erledigt
 - wiederverwendbare Eingabewidgets nur dann bauen, wenn sie direkt gebraucht
   werden: gestartet
@@ -125,5 +126,5 @@ Ziel: Urlaubsausgaben getrennt erfassen und auswerten.
 - CSV-/Excel-Export
 - Offline-Sync
 - gemeinsame Haushaltsorganisation
-- Einkaufslisten
-- To-do-Listen
+- Einkaufslisten speichern und teilen
+- To-do-Listen speichern und Personen zuordnen

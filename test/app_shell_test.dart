@@ -22,6 +22,7 @@ void main() {
     expect(find.text('Eingabe'), findsOneWidget);
     expect(find.text('Auswertung'), findsOneWidget);
     expect(find.text('Verlauf'), findsOneWidget);
+    expect(find.text('Listen'), findsOneWidget);
     expect(find.text('Settings'), findsOneWidget);
 
     await tester.tap(find.text('Verlauf'));

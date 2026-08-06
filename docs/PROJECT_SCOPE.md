@@ -37,6 +37,8 @@ ersten MVP.
 | Jahresausgaben | im Auswertungs-Tab vorhanden |
 | Ausgaben je Kategorie | vorhanden |
 | App-Navigation mit mehreren Screens | vorhanden |
+| Einkaufslisten | als Listen-Tab vorbereitet |
+| To-do-Listen | als Listen-Tab vorbereitet |
 | Fixkosten | geplant |
 | Urlaube | geplant |
 | Offline-Sync | spaeter |
@@ -158,14 +160,13 @@ ersten MVP.
 - Eingabe
 - Auswertung
 - Verlauf
+- Listen
 - Settings
 
 ## Langfristig geplante Screens
 
 - Fixkosten
 - Urlaube
-- Einkaufslisten
-- To-do-Listen
 
 Diese Screens sind die langfristige Zielstruktur. Sie muessen nicht alle sofort
 implementiert werden.

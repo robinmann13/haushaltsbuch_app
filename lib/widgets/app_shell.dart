@@ -35,6 +35,11 @@ class AppShell extends StatelessWidget {
       label: 'Verlauf',
     ),
     NavigationDestination(
+      icon: Icon(Icons.list_alt_outlined),
+      selectedIcon: Icon(Icons.list_alt),
+      label: 'Listen',
+    ),
+    NavigationDestination(
       icon: Icon(Icons.settings_outlined),
       selectedIcon: Icon(Icons.settings),
       label: 'Settings',

@@ -8,6 +8,7 @@ import '../../widgets/app_shell.dart';
 import '../entries/history_screen.dart';
 import '../entries/entry_form_dialog.dart';
 import '../entries/new_entry_screen.dart';
+import '../lists/lists_screen.dart';
 import '../reports/monthly_overview_screen.dart';
 import '../settings/settings_screen.dart';
 
@@ -132,7 +133,8 @@ class _HomeScreenState extends State<HomeScreen> {
       0 => 'Eingabe',
       1 => 'Auswertung',
       2 => 'Verlauf',
-      3 => 'Settings',
+      3 => 'Listen',
+      4 => 'Settings',
       _ => 'Haushaltsbuch',
     };
   }
@@ -150,6 +152,10 @@ class _HomeScreenState extends State<HomeScreen> {
     }
 
     if (_selectedIndex == 3) {
+      return ListsScreen(people: [_defaultPerson]);
+    }
+
+    if (_selectedIndex == 4) {
       return SettingsScreen(
         authRepository: widget.authRepository,
         householdMembership: widget.householdMembership,

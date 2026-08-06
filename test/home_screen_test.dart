@@ -212,12 +212,35 @@ void main() {
     expect(find.widgetWithText(TextField, 'Person'), findsOneWidget);
     expect(find.text('Auswertung'), findsOneWidget);
     expect(find.text('Verlauf'), findsOneWidget);
+    expect(find.text('Listen'), findsOneWidget);
     expect(find.text('Settings'), findsOneWidget);
 
     await tester.tap(find.text('Verlauf'));
     await tester.pumpAndSettle();
 
     expect(find.text('Keine Buchungen in diesem Monat.'), findsOneWidget);
+  });
+
+  testWidgets('lists tab shows shopping and todo list sections', (
+    tester,
+  ) async {
+    await _pumpHomeScreen(tester, entryRepository: EntryRepository.test());
+    await tester.pump();
+
+    await tester.tap(find.text('Listen'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Einkaufslisten'), findsOneWidget);
+    expect(find.text('Supermarkt'), findsOneWidget);
+    expect(find.text('Online Shopping'), findsOneWidget);
+    expect(find.text('Drogerie'), findsOneWidget);
+
+    await tester.tap(find.text('To-do'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('To-do-Listen'), findsOneWidget);
+    expect(find.text('Gemeinsam'), findsOneWidget);
+    expect(find.text('Robin'), findsOneWidget);
   });
 
   testWidgets('history shows month totals and filters by transaction type', (
