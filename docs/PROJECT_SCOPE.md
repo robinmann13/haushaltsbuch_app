@@ -38,7 +38,7 @@ ersten MVP.
 | Ausgaben je Kategorie | vorhanden |
 | App-Navigation mit mehreren Screens | vorhanden |
 | Einkaufslisten | als Listen-Tab vorbereitet |
-| To-do-Listen | als Listen-Tab vorbereitet |
+| To-do-Listen | lokal interaktiv mit Oberthemen und Abhaken vorbereitet |
 | Fixkosten | geplant |
 | Urlaube | geplant |
 | Offline-Sync | spaeter |
@@ -176,6 +176,6 @@ implementiert werden.
 - perfektes Desktop-Layout
 - vollstaendige Offline-Synchronisation
 - CSV-/Excel-Export
-- Einkaufslisten
-- To-do-Listen
+- gespeicherte/geteilte Einkaufslisten
+- gespeicherte/geteilte To-do-Listen
 - komplexe Rechteverwaltung fuer Haushalte

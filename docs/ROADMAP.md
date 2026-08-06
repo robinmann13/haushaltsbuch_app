@@ -104,6 +104,8 @@ Umfang:
 - Verlauf mit Bearbeiten und Loeschen anbinden: erledigt
 - Verlauf mit Monatssummen und Typ-Filter verbessern: erledigt
 - Listen-Tab fuer Einkauf und To-do vorbereiten: erledigt
+- To-do-Listen mit gemeinsamen/personenbezogenen Listen, Oberthemen,
+  Unteraufgaben und Abhaken lokal vorbereiten: erledigt
 - Settings-Grundlage mit Konto, Haushalt und Abmelden anbinden: erledigt
 - wiederverwendbare Eingabewidgets nur dann bauen, wenn sie direkt gebraucht
   werden: gestartet

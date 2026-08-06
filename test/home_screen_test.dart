@@ -243,6 +243,45 @@ void main() {
     expect(find.text('Robin'), findsOneWidget);
   });
 
+  testWidgets('todo lists add grouped tasks and toggle completion', (
+    tester,
+  ) async {
+    await _pumpHomeScreen(tester, entryRepository: EntryRepository.test());
+    await tester.pump();
+
+    await tester.tap(find.text('Listen'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('To-do'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Haushalt'), findsWidgets);
+    expect(find.text('Kueche aufraeumen'), findsWidgets);
+
+    await tester.enterText(find.widgetWithText(TextField, 'Oberthema'), 'Auto');
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Aufgabe'),
+      'Reifen pruefen',
+    );
+    await tester.tap(find.byTooltip('Aufgabe hinzufuegen'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Auto'), findsWidgets);
+    expect(find.text('Reifen pruefen'), findsOneWidget);
+
+    final checkbox = find.widgetWithText(CheckboxListTile, 'Reifen pruefen');
+    expect(tester.widget<CheckboxListTile>(checkbox).value, isFalse);
+
+    await tester.tap(checkbox);
+    await tester.pumpAndSettle();
+
+    expect(tester.widget<CheckboxListTile>(checkbox).value, isTrue);
+
+    await tester.tap(find.text('Robin'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Noch keine Aufgaben.'), findsOneWidget);
+  });
+
   testWidgets('history shows month totals and filters by transaction type', (
     tester,
   ) async {

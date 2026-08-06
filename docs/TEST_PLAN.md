@@ -99,6 +99,8 @@ Diese Checks gelten, bis die automatisierten Tests stehen:
 - Verlauf zeigt Monatssummen und filtert Alle/Ausgaben/Einnahmen: erledigt
 - Listen-Tab zeigt Einkaufsbereiche Supermarkt, Online Shopping und Drogerie
   sowie To-do-Listen Gemeinsam und pro Person: erledigt
+- To-do-Listen legen Aufgaben unter Oberthemen an und koennen Aufgaben
+  abhaken: erledigt
 - AuthGate ohne Nutzer zeigt Login: erledigt
 - Angemeldeter Nutzer mit Haushalt zeigt Home: erledigt
 - AuthGate zeigt Household-Fehler mit Retry und Abmelden: erledigt
