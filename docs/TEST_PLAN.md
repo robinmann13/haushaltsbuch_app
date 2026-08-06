@@ -21,10 +21,12 @@ Die erste Test-Baseline ist hergestellt:
 - der Home-Screen wird mit einem Fake-Entry-Repository getestet
 - AuthGate wird mit Fake-Auth- und Fake-Household-Repositories getestet
 - `flutter test` laeuft gruen
-- `flutter test -d chrome` laeuft gruen
+- Chrome-basierte Testlaeufe sind in der aktuellen Codex/Chrome-Umgebung noch
+  nicht zuverlaessig automatisiert
 
-Der naechste Testausbau betrifft neue UI-Komponenten, sobald sie ausgebaut
-werden. Fuer den aktuellen Buchungs-MVP ist die Testbasis ausreichend.
+Der naechste Testausbau betrifft neue fachliche UI-Komponenten, sobald sie
+ausgebaut werden. Fuer Refactors ohne Verhaltensaenderung reicht aktuell
+`flutter analyze --no-pub` plus `flutter test`.
 
 ## Zielbild
 
@@ -95,6 +97,8 @@ Diese Checks gelten, bis die automatisierten Tests stehen:
 
 - App wird im Chrome-Test geladen.
 - Startzustand kann ohne echte Produktivdaten kontrolliert werden.
+- Aktueller Befund: `flutter test --platform chrome` bleibt in dieser Umgebung
+  beim Laden des ersten Tests stehen und wird kontrolliert abgebrochen.
 
 ## Voraussetzung fuer gute Tests
 

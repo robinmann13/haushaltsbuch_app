@@ -85,13 +85,15 @@ Akzeptanz:
 
 ## Milestone 3: App-Struktur und Navigation ordnen
 
-Status: geplant
+Status: gestartet
 
 Ziel: Der Home-Screen wird kleiner, und vorbereitete Screens werden sinnvoll
 angebunden oder bewusst zurueckgestellt.
 
 Umfang:
 
+- Monatszusammenfassung und Transaktionszeile aus dem Home-Screen herausziehen:
+  erledigt
 - App-Shell oder Navigation definieren
 - Home/Dashboard/Verlauf/Neue Ausgabe sauber trennen
 - wiederverwendbare Eingabewidgets nur dann bauen, wenn sie direkt gebraucht
