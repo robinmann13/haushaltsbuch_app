@@ -5,12 +5,16 @@ class AppShell extends StatelessWidget {
     super.key,
     required this.title,
     required this.body,
+    this.actions,
+    this.floatingActionButton,
     this.selectedIndex = 0,
     this.onDestinationSelected,
   });
 
   final String title;
   final Widget body;
+  final List<Widget>? actions;
+  final Widget? floatingActionButton;
   final int selectedIndex;
   final ValueChanged<int>? onDestinationSelected;
 
@@ -40,8 +44,9 @@ class AppShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(title)),
+      appBar: AppBar(title: Text(title), actions: actions),
       body: SafeArea(child: body),
+      floatingActionButton: floatingActionButton,
       bottomNavigationBar: NavigationBar(
         selectedIndex: selectedIndex,
         onDestinationSelected: onDestinationSelected,

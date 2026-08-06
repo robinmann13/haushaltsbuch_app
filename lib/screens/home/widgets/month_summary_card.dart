@@ -64,7 +64,7 @@ class MonthSummaryCard extends StatelessWidget {
               const Text('Keine Ausgaben in diesem Monat.')
             else
               ConstrainedBox(
-                constraints: const BoxConstraints(maxHeight: 180),
+                constraints: const BoxConstraints(maxHeight: 120),
                 child: SingleChildScrollView(
                   child: Column(
                     children: categories

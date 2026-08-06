@@ -95,7 +95,8 @@ Umfang:
 - Monatszusammenfassung und Transaktionszeile aus dem Home-Screen herausziehen:
   erledigt
 - App-Shell fuer zentrale Navigation definieren: erledigt
-- App-Shell mit AuthGate/Home verbinden
+- App-Shell mit AuthGate/Home verbinden: erledigt
+- Platzhalterverhalten fuer noch nicht verbundene Tabs festlegen: erledigt
 - Home/Dashboard/Verlauf/Neue Ausgabe sauber trennen
 - wiederverwendbare Eingabewidgets nur dann bauen, wenn sie direkt gebraucht
   werden

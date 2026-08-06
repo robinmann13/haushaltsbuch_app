@@ -107,6 +107,28 @@ void main() {
     expect(find.text('Keine Buchungen in diesem Monat.'), findsOneWidget);
   });
 
+  testWidgets('shows app shell navigation with placeholder destinations', (
+    tester,
+  ) async {
+    await _pumpHomeScreen(
+      tester,
+      entryRepository: EntryRepository.test(
+        watchTransactionsForHousehold: (_) => Stream.value(const []),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('Uebersicht'), findsOneWidget);
+    expect(find.text('Verlauf'), findsOneWidget);
+    expect(find.text('Neue Buchung'), findsOneWidget);
+    expect(find.text('Einstellungen'), findsOneWidget);
+
+    await tester.tap(find.text('Verlauf'));
+    await tester.pump();
+
+    expect(find.text('Bereich ist noch nicht verbunden.'), findsOneWidget);
+  });
+
   testWidgets('shows stream errors', (tester) async {
     await _pumpHomeScreen(
       tester,

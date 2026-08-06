@@ -87,6 +87,8 @@ Diese Checks gelten, bis die automatisierten Tests stehen:
 - Home-Screen bestaetigt und loescht Buchungen aus der Liste: erledigt
 - Home-Screen oeffnet Bearbeiten und aktualisiert Buchungen aus der Liste:
   erledigt
+- Home-Screen zeigt die App-Shell-Navigation und Platzhalter fuer offene Tabs:
+  erledigt
 - AuthGate ohne Nutzer zeigt Login: erledigt
 - Angemeldeter Nutzer mit Haushalt zeigt Home: erledigt
 - AuthGate zeigt Household-Fehler mit Retry und Abmelden: erledigt
