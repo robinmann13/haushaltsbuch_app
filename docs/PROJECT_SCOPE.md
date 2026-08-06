@@ -29,13 +29,14 @@ ersten MVP.
 | --- | --- |
 | Login und Registrierung | vorhanden |
 | Haushalt/Membership | vorhanden, privater Haushalt wird automatisch erstellt |
-| Ausgabe erfassen | vorhanden, wird gerade fachlich erweitert |
-| Verlauf anzeigen | vorhanden im Home-Screen |
+| Ausgabe erfassen | als Start-Tab vorhanden |
+| Verlauf anzeigen | als eigener Tab vorhanden |
 | Eintrag bearbeiten/loeschen | vorhanden |
 | Monatsfilter | vorhanden |
-| Monatsausgaben | vorhanden |
-| Ausgaben je Kategorie | in Arbeit |
-| App-Navigation mit mehreren Screens | vorbereitet, aber noch nicht umgesetzt |
+| Monatsausgaben | im Auswertungs-Tab vorhanden |
+| Jahresausgaben | im Auswertungs-Tab vorhanden |
+| Ausgaben je Kategorie | vorhanden |
+| App-Navigation mit mehreren Screens | vorhanden |
 | Fixkosten | geplant |
 | Urlaube | geplant |
 | Offline-Sync | spaeter |
@@ -152,16 +153,19 @@ ersten MVP.
 - syncStatus
 - lastSyncedAt
 
-## Geplante Screens
+## Aktuelle MVP-Screens
 
-- Start / Dashboard
-- Neue Ausgabe
+- Eingabe
+- Auswertung
 - Verlauf
-- Monatsuebersicht
-- Jahresuebersicht
+- Settings
+
+## Langfristig geplante Screens
+
 - Fixkosten
 - Urlaube
-- Einstellungen
+- Einkaufslisten
+- To-do-Listen
 
 Diese Screens sind die langfristige Zielstruktur. Sie muessen nicht alle sofort
 implementiert werden.

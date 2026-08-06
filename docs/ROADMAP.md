@@ -97,9 +97,14 @@ Umfang:
 - App-Shell fuer zentrale Navigation definieren: erledigt
 - App-Shell mit AuthGate/Home verbinden: erledigt
 - Platzhalterverhalten fuer noch nicht verbundene Tabs festlegen: erledigt
-- Home/Dashboard/Verlauf/Neue Ausgabe sauber trennen
+- finale MVP-Tabs Eingabe, Auswertung, Verlauf und Settings definieren:
+  erledigt
+- Eingabe als Start-Tab anbinden: erledigt
+- Auswertung mit Monat und Jahr anbinden: erledigt
+- Verlauf mit Bearbeiten und Loeschen anbinden: erledigt
+- Settings-Grundlage mit Konto, Haushalt und Abmelden anbinden: erledigt
 - wiederverwendbare Eingabewidgets nur dann bauen, wenn sie direkt gebraucht
-  werden
+  werden: gestartet
 
 ## Milestone 4: Fixkosten
 

@@ -56,10 +56,9 @@ void main() {
     await tester.pump();
     await tester.pump();
 
-    expect(find.text('Haushaltsbuch'), findsOneWidget);
-    expect(find.text('Angemeldet'), findsOneWidget);
-    expect(find.text('E-Mail: robin@example.com'), findsOneWidget);
-    expect(find.text('Household-ID: household-1'), findsOneWidget);
+    expect(find.text('Eingabe'), findsWidgets);
+    expect(find.widgetWithText(TextField, 'Betrag'), findsOneWidget);
+    expect(find.widgetWithText(TextField, 'Person'), findsOneWidget);
   });
 
   testWidgets('shows retry and sign out when household loading fails', (

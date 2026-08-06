@@ -9,12 +9,14 @@ class MonthSummaryCard extends StatelessWidget {
     required this.summary,
     required this.onCategorySelected,
     required this.onClearCategory,
+    this.title = 'Monatsausgaben',
     this.selectedCategory,
   });
 
   final MonthSummary summary;
   final ValueChanged<String> onCategorySelected;
   final VoidCallback onClearCategory;
+  final String title;
   final String? selectedCategory;
 
   @override
@@ -27,10 +29,7 @@ class MonthSummaryCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              'Monatsausgaben',
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
+            Text(title, style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 8),
             Text(
               formatAmount(summary.expenseCent),

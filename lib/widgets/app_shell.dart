@@ -20,9 +20,14 @@ class AppShell extends StatelessWidget {
 
   static const destinations = [
     NavigationDestination(
-      icon: Icon(Icons.dashboard_outlined),
-      selectedIcon: Icon(Icons.dashboard),
-      label: 'Uebersicht',
+      icon: Icon(Icons.add_circle_outline),
+      selectedIcon: Icon(Icons.add_circle),
+      label: 'Eingabe',
+    ),
+    NavigationDestination(
+      icon: Icon(Icons.pie_chart_outline),
+      selectedIcon: Icon(Icons.pie_chart),
+      label: 'Auswertung',
     ),
     NavigationDestination(
       icon: Icon(Icons.receipt_long_outlined),
@@ -30,14 +35,9 @@ class AppShell extends StatelessWidget {
       label: 'Verlauf',
     ),
     NavigationDestination(
-      icon: Icon(Icons.add_circle_outline),
-      selectedIcon: Icon(Icons.add_circle),
-      label: 'Neue Buchung',
-    ),
-    NavigationDestination(
       icon: Icon(Icons.settings_outlined),
       selectedIcon: Icon(Icons.settings),
-      label: 'Einstellungen',
+      label: 'Settings',
     ),
   ];
 

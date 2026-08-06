@@ -51,7 +51,7 @@ void main() {
       find.widgetWithText(TextField, 'Notiz optional'),
       'Supermarkt',
     );
-    await tester.tap(find.widgetWithText(FilledButton, 'Speichern'));
+    await _tapSave(tester);
     await tester.pumpAndSettle();
 
     expect(createdTransaction, isNotNull);
@@ -92,7 +92,7 @@ void main() {
     await _openDialog(tester);
     await tester.enterText(find.widgetWithText(TextField, 'Betrag'), '12,50');
     await tester.enterText(find.widgetWithText(TextField, 'Person'), '');
-    await tester.tap(find.widgetWithText(FilledButton, 'Speichern'));
+    await _tapSave(tester);
     await tester.pump();
 
     expect(createWasCalled, isFalse);
@@ -124,7 +124,7 @@ void main() {
 
     await _openDialog(tester);
     await tester.enterText(find.widgetWithText(TextField, 'Betrag'), 'abc');
-    await tester.tap(find.widgetWithText(FilledButton, 'Speichern'));
+    await _tapSave(tester);
     await tester.pump();
 
     expect(createWasCalled, isFalse);
@@ -157,7 +157,7 @@ void main() {
     await _openDialog(tester);
     await tester.enterText(find.widgetWithText(TextField, 'Betrag'), '12,50');
     await tester.enterText(find.widgetWithText(TextField, 'Datum'), 'morgen');
-    await tester.tap(find.widgetWithText(FilledButton, 'Speichern'));
+    await _tapSave(tester);
     await tester.pump();
 
     expect(createWasCalled, isFalse);
@@ -204,7 +204,7 @@ void main() {
     await tester.enterText(find.widgetWithText(TextField, 'Betrag'), '50');
     await tester.tap(find.text('Einnahme'));
     await tester.pump();
-    await tester.tap(find.widgetWithText(FilledButton, 'Speichern'));
+    await _tapSave(tester);
     await tester.pumpAndSettle();
 
     expect(createdTransaction, isNotNull);
@@ -265,7 +265,7 @@ void main() {
       find.widgetWithText(TextField, 'Notiz optional'),
       'Neu',
     );
-    await tester.tap(find.widgetWithText(FilledButton, 'Speichern'));
+    await _tapSave(tester);
     await tester.pumpAndSettle();
 
     expect(updatedTransaction, isNotNull);
@@ -317,6 +317,12 @@ Future<void> _pumpDialogHarness(
 Future<void> _openDialog(WidgetTester tester) async {
   await tester.tap(find.widgetWithText(FilledButton, 'Open dialog'));
   await tester.pumpAndSettle();
+}
+
+Future<void> _tapSave(WidgetTester tester) async {
+  final saveButton = find.widgetWithText(FilledButton, 'Speichern');
+  await tester.ensureVisible(saveButton);
+  await tester.tap(saveButton);
 }
 
 class _CreatedTransaction {

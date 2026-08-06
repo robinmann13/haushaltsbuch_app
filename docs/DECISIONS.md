@@ -46,3 +46,17 @@ Konsequenz:
 - neue Widgets und Screens sollen Repositories injizierbar halten
 - pure Fachlogik soll moeglichst ohne Firebase testbar sein
 - der alte Counter-Test wird nicht weiter gepflegt
+
+## 2026-08-06: Eingabe ist der Start der App
+
+Nach erfolgreichem AuthGate startet die App direkt im Eingabe-Modus.
+Die MVP-Navigation besteht aus vier Tabs: Eingabe, Auswertung, Verlauf und
+Settings.
+
+Konsequenz:
+
+- neue Buchungen werden zuerst als Vollbildformular erfasst
+- Auswertung und bearbeitbarer Verlauf bleiben getrennte Tabs
+- Settings traegt Konto, Haushalt und Abmelden
+- Einkaufslisten, To-do-Listen und Homescreen-Widget werden spaetere Feature-
+  Bloecke

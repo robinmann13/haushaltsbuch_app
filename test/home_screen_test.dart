@@ -47,6 +47,7 @@ void main() {
 
     await _pumpHomeScreen(
       tester,
+      initialSelectedIndex: 1,
       entryRepository: EntryRepository.test(
         watchTransactionsForHousehold: (_) => Stream.value(transactions),
       ),
@@ -60,21 +61,78 @@ void main() {
     expect(find.text('02_Auto (1)'), findsOneWidget);
     expect(find.text('01_Lebensmittel (1)'), findsOneWidget);
     expect(find.textContaining('02_Auto'), findsWidgets);
-    expect(find.text('Supermarkt'), findsOneWidget);
     expect(find.text('Alter Monat'), findsNothing);
 
     await tester.tap(find.text('02_Auto (1)'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Tanken'), findsOneWidget);
-    expect(find.text('Supermarkt'), findsNothing);
     expect(find.text('Filter aus'), findsOneWidget);
 
     await tester.tap(find.text('Filter aus'));
     await tester.pumpAndSettle();
 
     expect(find.text('Filter aus'), findsNothing);
-    expect(find.text('Supermarkt'), findsOneWidget);
+
+    await tester.tap(find.text('Jahr'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Jahresausgaben'), findsOneWidget);
+    expect(find.text('136,99'), findsOneWidget);
+  });
+
+  testWidgets('starts on entry tab and saves with default person and note', (
+    tester,
+  ) async {
+    _CreatedTransaction? createdTransaction;
+
+    await _pumpHomeScreen(
+      tester,
+      entryRepository: EntryRepository.test(
+        createTransaction:
+            ({
+              required householdId,
+              required userId,
+              required type,
+              required amountCent,
+              required category,
+              required person,
+              required date,
+              note,
+            }) async {
+              createdTransaction = _CreatedTransaction(
+                householdId: householdId,
+                userId: userId,
+                type: type,
+                amountCent: amountCent,
+                category: category,
+                person: person,
+                date: date,
+                note: note,
+              );
+
+              return 'created-entry-id';
+            },
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('Eingabe'), findsWidgets);
+    expect(find.widgetWithText(TextField, 'Person'), findsOneWidget);
+    expect(find.text('Supermarkt'), findsWidgets);
+
+    await tester.enterText(find.widgetWithText(TextField, 'Betrag'), '12,50');
+    await _tapSave(tester);
+    await tester.pumpAndSettle();
+
+    expect(createdTransaction, isNotNull);
+    expect(createdTransaction!.householdId, 'household-1');
+    expect(createdTransaction!.userId, 'user-1');
+    expect(createdTransaction!.type, TransactionType.expense);
+    expect(createdTransaction!.amountCent, 1250);
+    expect(createdTransaction!.category, '01_Lebensmittel');
+    expect(createdTransaction!.person, 'Robin');
+    expect(createdTransaction!.note, 'Supermarkt');
+    expect(find.text('Buchung gespeichert.'), findsOneWidget);
   });
 
   testWidgets('shows loading while transactions are waiting', (tester) async {
@@ -82,6 +140,7 @@ void main() {
 
     await _pumpHomeScreen(
       tester,
+      initialSelectedIndex: 1,
       entryRepository: EntryRepository.test(
         watchTransactionsForHousehold: (_) => controller.stream,
       ),
@@ -98,6 +157,7 @@ void main() {
   ) async {
     await _pumpHomeScreen(
       tester,
+      initialSelectedIndex: 2,
       entryRepository: EntryRepository.test(
         watchTransactionsForHousehold: (_) => Stream.value(const []),
       ),
@@ -107,9 +167,7 @@ void main() {
     expect(find.text('Keine Buchungen in diesem Monat.'), findsOneWidget);
   });
 
-  testWidgets('shows app shell navigation with placeholder destinations', (
-    tester,
-  ) async {
+  testWidgets('starts on entry tab and switches to history', (tester) async {
     await _pumpHomeScreen(
       tester,
       entryRepository: EntryRepository.test(
@@ -118,20 +176,23 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.text('Uebersicht'), findsOneWidget);
+    expect(find.text('Eingabe'), findsWidgets);
+    expect(find.widgetWithText(TextField, 'Betrag'), findsOneWidget);
+    expect(find.widgetWithText(TextField, 'Person'), findsOneWidget);
+    expect(find.text('Auswertung'), findsOneWidget);
     expect(find.text('Verlauf'), findsOneWidget);
-    expect(find.text('Neue Buchung'), findsOneWidget);
-    expect(find.text('Einstellungen'), findsOneWidget);
+    expect(find.text('Settings'), findsOneWidget);
 
     await tester.tap(find.text('Verlauf'));
-    await tester.pump();
+    await tester.pumpAndSettle();
 
-    expect(find.text('Bereich ist noch nicht verbunden.'), findsOneWidget);
+    expect(find.text('Keine Buchungen in diesem Monat.'), findsOneWidget);
   });
 
   testWidgets('shows stream errors', (tester) async {
     await _pumpHomeScreen(
       tester,
+      initialSelectedIndex: 1,
       entryRepository: EntryRepository.test(
         watchTransactionsForHousehold: (_) =>
             Stream.error(StateError('Transactions unavailable')),
@@ -157,6 +218,7 @@ void main() {
 
     await _pumpHomeScreen(
       tester,
+      initialSelectedIndex: 2,
       entryRepository: EntryRepository.test(
         watchTransactionsForHousehold: (_) => Stream.value([transaction]),
         deleteEntry: ({required householdId, required entryId}) async {
@@ -198,6 +260,7 @@ void main() {
 
     await _pumpHomeScreen(
       tester,
+      initialSelectedIndex: 2,
       entryRepository: EntryRepository.test(
         watchTransactionsForHousehold: (_) => Stream.value([transaction]),
         updateEntry:
@@ -237,7 +300,7 @@ void main() {
       find.widgetWithText(TextField, 'Notiz optional'),
       'Baecker',
     );
-    await tester.tap(find.widgetWithText(FilledButton, 'Speichern'));
+    await _tapSave(tester);
     await tester.pumpAndSettle();
 
     expect(updatedTransaction, isNotNull);
@@ -253,9 +316,16 @@ void main() {
   });
 }
 
+Future<void> _tapSave(WidgetTester tester) async {
+  final saveButton = find.widgetWithText(FilledButton, 'Speichern');
+  await tester.ensureVisible(saveButton);
+  await tester.tap(saveButton);
+}
+
 Future<void> _pumpHomeScreen(
   WidgetTester tester, {
   required EntryRepository entryRepository,
+  int initialSelectedIndex = 0,
 }) {
   return tester.pumpWidget(
     MaterialApp(
@@ -279,6 +349,7 @@ Future<void> _pumpHomeScreen(
         userId: 'user-1',
         userEmail: 'robin@example.com',
         userDisplayName: 'Robin',
+        initialSelectedIndex: initialSelectedIndex,
       ),
     ),
   );
@@ -298,6 +369,28 @@ class _UpdatedTransaction {
 
   final String householdId;
   final String entryId;
+  final TransactionType type;
+  final int amountCent;
+  final String category;
+  final String person;
+  final DateTime date;
+  final String? note;
+}
+
+class _CreatedTransaction {
+  const _CreatedTransaction({
+    required this.householdId,
+    required this.userId,
+    required this.type,
+    required this.amountCent,
+    required this.category,
+    required this.person,
+    required this.date,
+    this.note,
+  });
+
+  final String householdId;
+  final String userId;
   final TransactionType type;
   final int amountCent;
   final String category;

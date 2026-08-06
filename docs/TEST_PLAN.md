@@ -21,6 +21,7 @@ Die erste Test-Baseline ist hergestellt:
 - der Home-Screen wird mit einem Fake-Entry-Repository getestet
 - AuthGate wird mit Fake-Auth- und Fake-Household-Repositories getestet
 - die App-Shell wird als eigenes Navigations-Widget getestet
+- die vier MVP-Tabs werden mit Fake-Daten getestet
 - `flutter test` laeuft gruen
 - Chrome-basierte Testlaeufe sind in der aktuellen Codex/Chrome-Umgebung noch
   nicht zuverlaessig automatisiert
@@ -88,7 +89,11 @@ Diese Checks gelten, bis die automatisierten Tests stehen:
 - Home-Screen oeffnet Bearbeiten und aktualisiert Buchungen aus der Liste:
   erledigt
 - Home-Screen zeigt die App-Shell-Navigation und Platzhalter fuer offene Tabs:
-  erledigt
+  ersetzt durch echte MVP-Tabs
+- Home-Screen startet im Eingabe-Tab und speichert mit vorbelegter Person und
+  Notiz: erledigt
+- Auswertung zeigt Monatskategorien und Jahresausgaben: erledigt
+- Verlauf zeigt Buchungen und behaelt Bearbeiten/Loeschen: erledigt
 - AuthGate ohne Nutzer zeigt Login: erledigt
 - Angemeldeter Nutzer mit Haushalt zeigt Home: erledigt
 - AuthGate zeigt Household-Fehler mit Retry und Abmelden: erledigt

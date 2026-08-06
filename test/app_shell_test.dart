@@ -19,12 +19,12 @@ void main() {
 
     expect(find.text('Haushalt'), findsOneWidget);
     expect(find.text('Systembereit'), findsOneWidget);
-    expect(find.text('Uebersicht'), findsOneWidget);
+    expect(find.text('Eingabe'), findsOneWidget);
+    expect(find.text('Auswertung'), findsOneWidget);
     expect(find.text('Verlauf'), findsOneWidget);
-    expect(find.text('Neue Buchung'), findsOneWidget);
-    expect(find.text('Einstellungen'), findsOneWidget);
+    expect(find.text('Settings'), findsOneWidget);
 
-    await tester.tap(find.text('Neue Buchung'));
+    await tester.tap(find.text('Verlauf'));
     await tester.pump();
 
     expect(selectedIndex, 2);
