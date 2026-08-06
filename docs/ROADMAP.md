@@ -53,21 +53,21 @@ Akzeptanz:
 
 ## Milestone 2: Testbasis aufbauen
 
-Status: danach
+Status: Baseline umgesetzt, weiterer Ausbau geplant
 
 Ziel: Manuelle Tests werden in wiederholbare Tests ueberfuehrt.
 
 Umfang:
 
-- veralteten Counter-Test ersetzen
-- pure Logik fuer Betrag, Datum, Monat und Kategorien testbar machen
+- veralteten Counter-Test ersetzen: erledigt
+- pure Logik fuer Betrag, Datum, Monat und Kategorien testbar machen: gestartet
 - Firebase-Abhaengigkeiten im Widget-Test durch Fakes/Injections umgehen
-- Chrome-Smoke-Test definieren
+- Chrome-Testlauf fuer erste Test-Baseline herstellen: erledigt
 
 Akzeptanz:
 
-- `flutter test` laeuft gruen
-- `flutter test -d chrome` laeuft fuer mindestens einen Smoke-Test gruen
+- `flutter test` laeuft gruen: erledigt
+- `flutter test -d chrome` laeuft fuer erste Unit-Test-Baseline gruen: erledigt
 - manuelle Checkliste bleibt als Backup dokumentiert
 
 ## Milestone 3: App-Struktur und Navigation ordnen

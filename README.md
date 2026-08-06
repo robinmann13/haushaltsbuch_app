@@ -13,8 +13,8 @@ Stand: 2026-08-06
 - Buchungen koennen erfasst, angezeigt, bearbeitet und geloescht werden.
 - Monatsfilter, Monatssummen und Kategorieauswertung sind in Arbeit.
 - Mehrere Screen-, Widget- und Provider-Dateien sind vorbereitet, aber noch leer.
-- Automatisierte Tests sind noch nicht belastbar; der vorhandene Widget-Test ist
-  ein veralteter Flutter-Counter-Test.
+- Eine erste automatisierte Test-Baseline fuer Geld-, Monats- und
+  Kategorie-Logik ist vorhanden und laeuft auch in Chrome.
 
 ## Dokumentation
 
@@ -39,8 +39,8 @@ flutter test
 flutter test -d chrome
 ```
 
-Hinweis: Chrome wird von Flutter erkannt. Die aktuellen Tests scheitern aber
-noch am Testaufbau, nicht an Chrome selbst.
+Hinweis: Chrome wird von Flutter erkannt. Die aktuelle Test-Baseline laeuft mit
+`flutter test` und `flutter test -d chrome`.
 
 ## Arbeitsweise
 

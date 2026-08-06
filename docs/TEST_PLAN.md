@@ -2,7 +2,7 @@
 
 Stand: 2026-08-06
 
-## Aktueller Befund
+## Aktueller Status
 
 Chrome wird von Flutter erkannt:
 
@@ -10,15 +10,16 @@ Chrome wird von Flutter erkannt:
 flutter devices
 ```
 
-Der vorhandene Testbestand ist aber nicht belastbar:
+Die erste Test-Baseline ist hergestellt:
 
-- `test/widget_test.dart` ist noch der Flutter-Counter-Beispieltest.
-- Der Test erwartet Texte `0` und `1`, die in der App nicht mehr existieren.
-- Beim Pumpen der echten App wird Firebase nicht initialisiert.
-- `flutter test -d chrome` startet, scheitert aber aus denselben Gruenden.
+- der alte Flutter-Counter-Test wurde entfernt
+- Geldlogik wird in `core/utils/money_utils.dart` getestet
+- Monats- und Kategorie-Basics werden getestet
+- `flutter test` laeuft gruen
+- `flutter test -d chrome` laeuft gruen
 
-Das aktuelle Problem ist also nicht primaer Chrome, sondern fehlende
-Testarchitektur.
+Der naechste Testausbau betrifft Widget-Tests mit ersetzbaren Firebase-
+Abhaengigkeiten.
 
 ## Zielbild
 
@@ -49,12 +50,12 @@ Diese Checks gelten, bis die automatisierten Tests stehen:
 
 ### Unit
 
-- Betrag `12,50` wird zu `1250` Cent.
-- Betrag `12.5` wird zu `1250` Cent.
-- ungueltiger Betrag wird abgelehnt.
-- Datum erzeugt `yearMonth` im Format `YYYY-MM`.
-- Kategorien werden passend zu Ausgabe/Einnahme geliefert.
-- Notizvorschlaege werden passend zur Kategorie geliefert.
+- Betrag `12,50` wird zu `1250` Cent: erledigt
+- Betrag `12.5` wird zu `1250` Cent: erledigt
+- ungueltiger Betrag wird abgelehnt: erledigt
+- Datum erzeugt `yearMonth` im Format `YYYY-MM`: erledigt
+- Kategorien werden passend zu Ausgabe/Einnahme geliefert: erledigt
+- Notizvorschlaege werden passend zur Kategorie geliefert: erledigt
 
 ### Widget
 

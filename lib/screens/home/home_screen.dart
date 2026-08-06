@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
+import '../../core/utils/money_utils.dart';
 import '../../models/entry.dart';
 import '../../models/entry_category.dart';
 import '../../repositories/auth_repository.dart';
@@ -402,7 +403,7 @@ class _MonthSummaryView extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              _formatAmount(summary.expenseCent),
+              formatAmount(summary.expenseCent),
               style: Theme.of(context).textTheme.headlineSmall,
             ),
             const SizedBox(height: 8),
@@ -410,8 +411,8 @@ class _MonthSummaryView extends StatelessWidget {
               spacing: 16,
               runSpacing: 8,
               children: [
-                Text('Einnahmen: ${_formatAmount(summary.incomeCent)}'),
-                Text('Saldo: ${_formatAmount(summary.balanceCent)}'),
+                Text('Einnahmen: ${formatAmount(summary.incomeCent)}'),
+                Text('Saldo: ${formatAmount(summary.balanceCent)}'),
               ],
             ),
             const SizedBox(height: 12),
@@ -484,7 +485,7 @@ class _CategoryExpenseRow extends StatelessWidget {
         child: Row(
           children: [
             Expanded(child: Text('${category.category} (${category.count})')),
-            Text(_formatAmount(category.amountCent)),
+            Text(formatAmount(category.amountCent)),
           ],
         ),
       ),
@@ -534,7 +535,7 @@ class _TransactionTile extends StatelessWidget {
         spacing: 8,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
-          Text(_formatAmount(transaction.amountCent)),
+          Text(formatAmount(transaction.amountCent)),
           IconButton(
             onPressed: onDelete,
             icon: const Icon(Icons.delete),
@@ -592,7 +593,7 @@ class _EntryFormDialogState extends State<_EntryFormDialog> {
       _category = transaction.category.isEmpty
           ? defaultCategoryForTransactionType(_type)
           : transaction.category;
-      _amountController.text = _formatAmountForInput(transaction.amountCent);
+      _amountController.text = formatAmountForInput(transaction.amountCent);
       _dateController.text = _formatDate(transaction.date);
       _noteController.text = transaction.note ?? '';
       _personController.text = transaction.person.isEmpty
@@ -611,7 +612,7 @@ class _EntryFormDialogState extends State<_EntryFormDialog> {
   }
 
   Future<void> _save() async {
-    final amountCent = _parseAmountCent(_amountController.text);
+    final amountCent = parseAmountCent(_amountController.text);
     final date = DateTime.tryParse(_dateController.text.trim());
     final person = _personController.text.trim();
 
@@ -875,49 +876,4 @@ String _formatDate(DateTime date) {
   final month = date.month.toString().padLeft(2, '0');
   final day = date.day.toString().padLeft(2, '0');
   return '${date.year}-$month-$day';
-}
-
-String _formatAmount(int amountCent) {
-  final sign = amountCent < 0 ? '-' : '';
-  final absoluteAmountCent = amountCent.abs();
-  final euros = absoluteAmountCent ~/ 100;
-  final cents = (absoluteAmountCent % 100).toString().padLeft(2, '0');
-  return '$sign$euros,$cents';
-}
-
-String _formatAmountForInput(int amountCent) {
-  final euros = amountCent ~/ 100;
-  final cents = (amountCent % 100).toString().padLeft(2, '0');
-  return '$euros,$cents';
-}
-
-int? _parseAmountCent(String value) {
-  final normalized = value.trim().replaceAll(',', '.');
-
-  if (normalized.isEmpty) {
-    return null;
-  }
-
-  final parts = normalized.split('.');
-
-  if (parts.length > 2 || parts.first.isEmpty) {
-    return null;
-  }
-
-  final euros = int.tryParse(parts.first);
-
-  if (euros == null) {
-    return null;
-  }
-
-  final centsText = parts.length == 2 ? parts[1] : '';
-
-  if (centsText.length > 2 ||
-      int.tryParse(centsText.padRight(2, '0')) == null) {
-    return null;
-  }
-
-  final cents = centsText.isEmpty ? 0 : int.parse(centsText.padRight(2, '0'));
-
-  return euros * 100 + cents;
 }
