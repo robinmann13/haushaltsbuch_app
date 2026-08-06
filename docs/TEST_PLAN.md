@@ -23,8 +23,8 @@ Die erste Test-Baseline ist hergestellt:
 - `flutter test` laeuft gruen
 - `flutter test -d chrome` laeuft gruen
 
-Der naechste Testausbau betrifft Loeschen/Bearbeiten aus der Home-Liste und
-weitere UI-Komponenten, sobald sie ausgebaut werden.
+Der naechste Testausbau betrifft Bearbeiten aus der Home-Liste und weitere
+UI-Komponenten, sobald sie ausgebaut werden.
 
 ## Zielbild
 
@@ -81,6 +81,7 @@ Diese Checks gelten, bis die automatisierten Tests stehen:
 - Home-Screen zeigt Ladezustand: erledigt
 - Home-Screen zeigt leeren Monat: erledigt
 - Home-Screen zeigt Stream-Fehler: erledigt
+- Home-Screen bestaetigt und loescht Buchungen aus der Liste: erledigt
 - AuthGate ohne Nutzer zeigt Login: erledigt
 - Angemeldeter Nutzer mit Haushalt zeigt Home: erledigt
 - AuthGate zeigt Household-Fehler mit Retry und Abmelden: erledigt

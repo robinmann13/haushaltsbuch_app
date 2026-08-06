@@ -119,6 +119,48 @@ void main() {
 
     expect(find.textContaining('Transactions unavailable'), findsOneWidget);
   });
+
+  testWidgets('confirms and deletes a transaction from the list', (
+    tester,
+  ) async {
+    String? deletedHouseholdId;
+    String? deletedEntryId;
+    final transaction = _transaction(
+      id: 'entry-to-delete',
+      amountCent: 1200,
+      category: '01_Lebensmittel',
+      note: 'Supermarkt',
+      date: DateTime.now(),
+    );
+
+    await _pumpHomeScreen(
+      tester,
+      entryRepository: EntryRepository.test(
+        watchTransactionsForHousehold: (_) => Stream.value([transaction]),
+        deleteEntry: ({required householdId, required entryId}) async {
+          deletedHouseholdId = householdId;
+          deletedEntryId = entryId;
+        },
+      ),
+    );
+    await tester.pump();
+
+    await tester.tap(find.byTooltip('Loeschen'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Buchung loeschen?'), findsOneWidget);
+    expect(
+      find.text('Diese Buchung wird dauerhaft geloescht.'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Loeschen'));
+    await tester.pumpAndSettle();
+
+    expect(deletedHouseholdId, 'household-1');
+    expect(deletedEntryId, 'entry-to-delete');
+    expect(find.text('Buchung loeschen?'), findsNothing);
+  });
 }
 
 Future<void> _pumpHomeScreen(
