@@ -15,11 +15,12 @@ Die erste Test-Baseline ist hergestellt:
 - der alte Flutter-Counter-Test wurde entfernt
 - Geldlogik wird in `core/utils/money_utils.dart` getestet
 - Monats- und Kategorie-Basics werden getestet
+- der Login-Screen wird mit einem Fake-Auth-Repository getestet
 - `flutter test` laeuft gruen
 - `flutter test -d chrome` laeuft gruen
 
-Der naechste Testausbau betrifft Widget-Tests mit ersetzbaren Firebase-
-Abhaengigkeiten.
+Der naechste Testausbau betrifft AuthGate/Home-Widget-Tests mit ersetzbaren
+Firebase-Abhaengigkeiten.
 
 ## Zielbild
 
@@ -59,7 +60,10 @@ Diese Checks gelten, bis die automatisierten Tests stehen:
 
 ### Widget
 
-- Login-Zustand ohne Nutzer zeigt Login.
+- Login-Screen zeigt Formularaktionen: erledigt
+- Login-Screen uebergibt getrimmte E-Mail und Passwort: erledigt
+- Login-Screen oeffnet Registrierung mit Fake-Repository: erledigt
+- AuthGate ohne Nutzer zeigt Login.
 - Angemeldeter Nutzer mit Haushalt zeigt Home.
 - Neuer Eintrag Dialog validiert leeren Betrag.
 - Neuer Eintrag Dialog validiert leere Person.

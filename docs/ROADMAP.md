@@ -61,13 +61,15 @@ Umfang:
 
 - veralteten Counter-Test ersetzen: erledigt
 - pure Logik fuer Betrag, Datum, Monat und Kategorien testbar machen: gestartet
-- Firebase-Abhaengigkeiten im Widget-Test durch Fakes/Injections umgehen
+- Firebase-Abhaengigkeiten im Widget-Test durch Fakes/Injections umgehen:
+  gestartet fuer Login
 - Chrome-Testlauf fuer erste Test-Baseline herstellen: erledigt
 
 Akzeptanz:
 
 - `flutter test` laeuft gruen: erledigt
-- `flutter test -d chrome` laeuft fuer erste Unit-Test-Baseline gruen: erledigt
+- `flutter test -d chrome` laeuft fuer Unit- und Login-Widget-Baseline gruen:
+  erledigt
 - manuelle Checkliste bleibt als Backup dokumentiert
 
 ## Milestone 3: App-Struktur und Navigation ordnen
