@@ -280,6 +280,8 @@ void main() {
     String? updatedHouseholdId;
     String? updatedItemId;
     bool? updatedDone;
+    String? deletedHouseholdId;
+    String? deletedItemId;
 
     await _pumpHomeScreen(
       tester,
@@ -333,6 +335,15 @@ void main() {
               ];
               controller.add(items);
             },
+        deleteItem: ({required householdId, required itemId}) async {
+          deletedHouseholdId = householdId;
+          deletedItemId = itemId;
+          items = [
+            for (final item in items)
+              if (item.id != itemId) item,
+          ];
+          controller.add(items);
+        },
       ),
     );
     await tester.pump();
@@ -365,6 +376,9 @@ void main() {
     final checkbox = find.widgetWithText(CheckboxListTile, 'Reifen pruefen');
     expect(tester.widget<CheckboxListTile>(checkbox).value, isFalse);
 
+    await tester.ensureVisible(checkbox);
+    await tester.drag(find.byType(ListView), const Offset(0, -160));
+    await tester.pumpAndSettle();
     await tester.tap(checkbox);
     await tester.pumpAndSettle();
 
@@ -372,6 +386,31 @@ void main() {
     expect(updatedHouseholdId, 'household-1');
     expect(updatedItemId, 'tires');
     expect(updatedDone, isTrue);
+
+    final doneSwitch = find.widgetWithText(
+      SwitchListTile,
+      'Erledigte anzeigen',
+    );
+    await tester.ensureVisible(doneSwitch);
+    await tester.tap(doneSwitch);
+    await tester.pumpAndSettle();
+
+    expect(
+      find.widgetWithText(CheckboxListTile, 'Reifen pruefen'),
+      findsNothing,
+    );
+    expect(
+      find.widgetWithText(CheckboxListTile, 'Kueche aufraeumen'),
+      findsOneWidget,
+    );
+
+    final deleteButton = find.byTooltip('Listenpunkt loeschen');
+    await tester.ensureVisible(deleteButton);
+    await tester.tap(deleteButton);
+    await tester.pumpAndSettle();
+
+    expect(deletedHouseholdId, 'household-1');
+    expect(deletedItemId, 'kitchen');
 
     await tester.tap(find.text('Robin'));
     await tester.pumpAndSettle();
@@ -389,6 +428,7 @@ void main() {
     String? createdGroup;
     String? createdTitle;
     String? updatedItemId;
+    String? deletedItemId;
 
     await _pumpHomeScreen(
       tester,
@@ -430,6 +470,14 @@ void main() {
               ];
               controller.add(items);
             },
+        deleteItem: ({required householdId, required itemId}) async {
+          deletedItemId = itemId;
+          items = [
+            for (final item in items)
+              if (item.id != itemId) item,
+          ];
+          controller.add(items);
+        },
       ),
     );
     await tester.pump();
@@ -449,11 +497,32 @@ void main() {
     final checkbox = find.widgetWithText(CheckboxListTile, 'Milch');
     expect(tester.widget<CheckboxListTile>(checkbox).value, isFalse);
 
+    await tester.ensureVisible(checkbox);
     await tester.tap(checkbox);
     await tester.pumpAndSettle();
 
     expect(tester.widget<CheckboxListTile>(checkbox).value, isTrue);
     expect(updatedItemId, 'milk');
+
+    final doneSwitch = find.widgetWithText(
+      SwitchListTile,
+      'Erledigte anzeigen',
+    );
+    await tester.ensureVisible(doneSwitch);
+    await tester.tap(doneSwitch);
+    await tester.pumpAndSettle();
+
+    expect(find.widgetWithText(CheckboxListTile, 'Milch'), findsNothing);
+
+    await tester.ensureVisible(doneSwitch);
+    await tester.tap(doneSwitch);
+    await tester.pumpAndSettle();
+    final deleteButton = find.byTooltip('Listenpunkt loeschen');
+    await tester.ensureVisible(deleteButton);
+    await tester.tap(deleteButton);
+    await tester.pumpAndSettle();
+
+    expect(deletedItemId, 'milk');
 
     await tester.tap(find.text('Drogerie'));
     await tester.pumpAndSettle();

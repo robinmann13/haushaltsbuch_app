@@ -28,6 +28,7 @@ class _ListsScreenState extends State<ListsScreen> {
   final _todoTitleController = TextEditingController();
   String _selectedShoppingCategory = 'Supermarkt';
   String _selectedTodoList = 'Gemeinsam';
+  bool _showDoneItems = true;
 
   @override
   void dispose() {
@@ -88,6 +89,9 @@ class _ListsScreenState extends State<ListsScreen> {
                 onCategorySelected: _selectShoppingCategory,
                 onAddItem: _addShoppingItem,
                 onToggleItem: _toggleItem,
+                onDeleteItem: _deleteItem,
+                showDoneItems: _showDoneItems,
+                onShowDoneChanged: _setShowDoneItems,
               )
             else
               _TodoListsOverview(
@@ -101,6 +105,9 @@ class _ListsScreenState extends State<ListsScreen> {
                 onListSelected: _selectTodoList,
                 onAddTodo: _addTodo,
                 onToggleTodo: _toggleItem,
+                onDeleteTodo: _deleteItem,
+                showDoneItems: _showDoneItems,
+                onShowDoneChanged: _setShowDoneItems,
               ),
           ],
         );
@@ -117,6 +124,12 @@ class _ListsScreenState extends State<ListsScreen> {
   void _selectTodoList(String listName) {
     setState(() {
       _selectedTodoList = listName;
+    });
+  }
+
+  void _setShowDoneItems(bool value) {
+    setState(() {
+      _showDoneItems = value;
     });
   }
 
@@ -177,6 +190,17 @@ class _ListsScreenState extends State<ListsScreen> {
     }
   }
 
+  Future<void> _deleteItem(SharedListItem item) async {
+    try {
+      await widget.sharedListRepository.deleteItem(
+        householdId: widget.householdId,
+        itemId: item.id,
+      );
+    } catch (e) {
+      _showMessage(e.toString());
+    }
+  }
+
   void _showMessage(String message) {
     if (!mounted) return;
     ScaffoldMessenger.of(
@@ -193,6 +217,9 @@ class _ShoppingListsOverview extends StatelessWidget {
     required this.onCategorySelected,
     required this.onAddItem,
     required this.onToggleItem,
+    required this.onDeleteItem,
+    required this.showDoneItems,
+    required this.onShowDoneChanged,
   });
 
   static const categories = [
@@ -207,11 +234,17 @@ class _ShoppingListsOverview extends StatelessWidget {
   final ValueChanged<String> onCategorySelected;
   final VoidCallback onAddItem;
   final void Function(SharedListItem item, bool value) onToggleItem;
+  final ValueChanged<SharedListItem> onDeleteItem;
+  final bool showDoneItems;
+  final ValueChanged<bool> onShowDoneChanged;
 
   @override
   Widget build(BuildContext context) {
     final visibleItems = items
-        .where((item) => item.group == selectedCategory)
+        .where(
+          (item) =>
+              item.group == selectedCategory && (showDoneItems || !item.isDone),
+        )
         .toList(growable: false);
 
     return Column(
@@ -237,6 +270,13 @@ class _ShoppingListsOverview extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 16),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: const Text('Erledigte anzeigen'),
+          value: showDoneItems,
+          onChanged: onShowDoneChanged,
+        ),
+        const SizedBox(height: 8),
         TextField(
           controller: titleController,
           decoration: InputDecoration(
@@ -255,7 +295,11 @@ class _ShoppingListsOverview extends StatelessWidget {
           const Text('Noch keine Eintraege.')
         else
           for (final item in visibleItems)
-            _SharedListCheckboxTile(item: item, onToggle: onToggleItem),
+            _SharedListCheckboxTile(
+              item: item,
+              onToggle: onToggleItem,
+              onDelete: onDeleteItem,
+            ),
       ],
     );
   }
@@ -271,6 +315,9 @@ class _TodoListsOverview extends StatelessWidget {
     required this.onListSelected,
     required this.onAddTodo,
     required this.onToggleTodo,
+    required this.onDeleteTodo,
+    required this.showDoneItems,
+    required this.onShowDoneChanged,
   });
 
   final List<String> people;
@@ -281,12 +328,18 @@ class _TodoListsOverview extends StatelessWidget {
   final ValueChanged<String> onListSelected;
   final VoidCallback onAddTodo;
   final void Function(SharedListItem item, bool value) onToggleTodo;
+  final ValueChanged<SharedListItem> onDeleteTodo;
+  final bool showDoneItems;
+  final ValueChanged<bool> onShowDoneChanged;
 
   @override
   Widget build(BuildContext context) {
     final todoLists = ['Gemeinsam', ...people];
     final visibleItems = items
-        .where((item) => item.group == selectedList)
+        .where(
+          (item) =>
+              item.group == selectedList && (showDoneItems || !item.isDone),
+        )
         .toList(growable: false);
     final topics = <String, List<SharedListItem>>{};
 
@@ -321,6 +374,13 @@ class _TodoListsOverview extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 16),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: const Text('Erledigte anzeigen'),
+          value: showDoneItems,
+          onChanged: onShowDoneChanged,
+        ),
+        const SizedBox(height: 8),
         TextField(
           controller: topicController,
           decoration: const InputDecoration(
@@ -350,7 +410,11 @@ class _TodoListsOverview extends StatelessWidget {
             Text(topic.key, style: Theme.of(context).textTheme.titleSmall),
             const SizedBox(height: 4),
             for (final item in topic.value)
-              _SharedListCheckboxTile(item: item, onToggle: onToggleTodo),
+              _SharedListCheckboxTile(
+                item: item,
+                onToggle: onToggleTodo,
+                onDelete: onDeleteTodo,
+              ),
             const SizedBox(height: 8),
           ],
       ],
@@ -359,10 +423,15 @@ class _TodoListsOverview extends StatelessWidget {
 }
 
 class _SharedListCheckboxTile extends StatelessWidget {
-  const _SharedListCheckboxTile({required this.item, required this.onToggle});
+  const _SharedListCheckboxTile({
+    required this.item,
+    required this.onToggle,
+    required this.onDelete,
+  });
 
   final SharedListItem item;
   final void Function(SharedListItem item, bool value) onToggle;
+  final ValueChanged<SharedListItem> onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -375,6 +444,11 @@ class _SharedListCheckboxTile extends StatelessWidget {
         style: item.isDone
             ? const TextStyle(decoration: TextDecoration.lineThrough)
             : null,
+      ),
+      secondary: IconButton(
+        onPressed: () => onDelete(item),
+        icon: const Icon(Icons.delete_outline),
+        tooltip: 'Listenpunkt loeschen',
       ),
     );
   }

@@ -103,6 +103,8 @@ Diese Checks gelten, bis die automatisierten Tests stehen:
   abhaken: erledigt
 - Einkaufslisten legen geteilte Artikel an und koennen Artikel abhaken:
   erledigt
+- Listenpunkte koennen geloescht und erledigte Punkte ausgeblendet werden:
+  erledigt
 - Listen-Tab verwendet ein injizierbares Shared-List-Repository statt direkte
   Firebase-Zugriffe im Widget-Test: erledigt
 - AuthGate ohne Nutzer zeigt Login: erledigt

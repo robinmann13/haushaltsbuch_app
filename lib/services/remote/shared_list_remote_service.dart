@@ -57,6 +57,13 @@ class SharedListRemoteService {
       'updatedAt': FieldValue.serverTimestamp(),
     });
   }
+
+  Future<void> deleteItem({
+    required String householdId,
+    required String itemId,
+  }) {
+    return _items(householdId).doc(itemId).delete();
+  }
 }
 
 int _compareItems(SharedListItem a, SharedListItem b) {
