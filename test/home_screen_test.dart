@@ -161,6 +161,74 @@ void main() {
     expect(deletedEntryId, 'entry-to-delete');
     expect(find.text('Buchung loeschen?'), findsNothing);
   });
+
+  testWidgets('opens edit dialog and updates a transaction from the list', (
+    tester,
+  ) async {
+    _UpdatedTransaction? updatedTransaction;
+    final transaction = _transaction(
+      id: 'entry-to-edit',
+      amountCent: 1200,
+      category: '01_Lebensmittel',
+      note: 'Supermarkt',
+      date: DateTime(2026, 8, 6),
+    );
+
+    await _pumpHomeScreen(
+      tester,
+      entryRepository: EntryRepository.test(
+        watchTransactionsForHousehold: (_) => Stream.value([transaction]),
+        updateEntry:
+            ({
+              required householdId,
+              required entryId,
+              required type,
+              required amountCent,
+              required category,
+              required person,
+              required date,
+              note,
+            }) async {
+              updatedTransaction = _UpdatedTransaction(
+                householdId: householdId,
+                entryId: entryId,
+                type: type,
+                amountCent: amountCent,
+                category: category,
+                person: person,
+                date: date,
+                note: note,
+              );
+            },
+      ),
+    );
+    await tester.pump();
+
+    await tester.tap(find.byTooltip('Bearbeiten'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Buchung bearbeiten'), findsOneWidget);
+
+    await tester.enterText(find.widgetWithText(TextField, 'Betrag'), '14,20');
+    await tester.enterText(find.widgetWithText(TextField, 'Person'), 'Alex');
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Notiz optional'),
+      'Baecker',
+    );
+    await tester.tap(find.widgetWithText(FilledButton, 'Speichern'));
+    await tester.pumpAndSettle();
+
+    expect(updatedTransaction, isNotNull);
+    expect(updatedTransaction!.householdId, 'household-1');
+    expect(updatedTransaction!.entryId, 'entry-to-edit');
+    expect(updatedTransaction!.type, TransactionType.expense);
+    expect(updatedTransaction!.amountCent, 1420);
+    expect(updatedTransaction!.category, '01_Lebensmittel');
+    expect(updatedTransaction!.person, 'Alex');
+    expect(updatedTransaction!.date, DateTime(2026, 8, 6));
+    expect(updatedTransaction!.note, 'Baecker');
+    expect(find.text('Buchung bearbeiten'), findsNothing);
+  });
 }
 
 Future<void> _pumpHomeScreen(
@@ -192,6 +260,28 @@ Future<void> _pumpHomeScreen(
       ),
     ),
   );
+}
+
+class _UpdatedTransaction {
+  const _UpdatedTransaction({
+    required this.householdId,
+    required this.entryId,
+    required this.type,
+    required this.amountCent,
+    required this.category,
+    required this.person,
+    required this.date,
+    this.note,
+  });
+
+  final String householdId;
+  final String entryId;
+  final TransactionType type;
+  final int amountCent;
+  final String category;
+  final String person;
+  final DateTime date;
+  final String? note;
 }
 
 HouseholdTransaction _transaction({
