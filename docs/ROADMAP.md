@@ -102,6 +102,7 @@ Umfang:
 - Eingabe als Start-Tab anbinden: erledigt
 - Auswertung mit Monat und Jahr anbinden: erledigt
 - Verlauf mit Bearbeiten und Loeschen anbinden: erledigt
+- Verlauf mit Monatssummen und Typ-Filter verbessern: erledigt
 - Settings-Grundlage mit Konto, Haushalt und Abmelden anbinden: erledigt
 - wiederverwendbare Eingabewidgets nur dann bauen, wenn sie direkt gebraucht
   werden: gestartet

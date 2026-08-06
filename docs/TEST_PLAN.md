@@ -96,6 +96,7 @@ Diese Checks gelten, bis die automatisierten Tests stehen:
   Speichern wieder bereit fuer die naechste Buchung: erledigt
 - Auswertung zeigt Monatskategorien und Jahresausgaben: erledigt
 - Verlauf zeigt Buchungen und behaelt Bearbeiten/Loeschen: erledigt
+- Verlauf zeigt Monatssummen und filtert Alle/Ausgaben/Einnahmen: erledigt
 - AuthGate ohne Nutzer zeigt Login: erledigt
 - Angemeldeter Nutzer mit Haushalt zeigt Home: erledigt
 - AuthGate zeigt Household-Fehler mit Retry und Abmelden: erledigt

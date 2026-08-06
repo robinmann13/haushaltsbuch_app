@@ -39,6 +39,7 @@ class _HomeScreenState extends State<HomeScreen> {
   late DateTime _selectedMonth;
   late int _selectedIndex;
   String? _selectedExpenseCategory;
+  HistoryFilter _historyFilter = HistoryFilter.all;
 
   @override
   void initState() {
@@ -101,6 +102,12 @@ class _HomeScreenState extends State<HomeScreen> {
   void _clearExpenseCategoryFilter() {
     setState(() {
       _selectedExpenseCategory = null;
+    });
+  }
+
+  void _setHistoryFilter(HistoryFilter filter) {
+    setState(() {
+      _historyFilter = filter;
     });
   }
 
@@ -184,8 +191,10 @@ class _HomeScreenState extends State<HomeScreen> {
         return HistoryScreen(
           transactions: transactions,
           selectedMonth: _selectedMonth,
+          filter: _historyFilter,
           onPreviousMonth: _goToPreviousMonth,
           onNextMonth: _goToNextMonth,
+          onFilterChanged: _setHistoryFilter,
           onEdit: (transaction) =>
               _openEditTransactionDialog(context, transaction),
           onDelete: (transaction) =>

@@ -220,6 +220,49 @@ void main() {
     expect(find.text('Keine Buchungen in diesem Monat.'), findsOneWidget);
   });
 
+  testWidgets('history shows month totals and filters by transaction type', (
+    tester,
+  ) async {
+    final transactions = [
+      _transaction(
+        id: 'grocery',
+        amountCent: 1200,
+        category: '01_Lebensmittel',
+        note: 'Supermarkt',
+        date: DateTime.now(),
+      ),
+      _transaction(
+        id: 'income',
+        type: TransactionType.income,
+        amountCent: 5000,
+        category: 'Gehalt',
+        note: 'Lohn',
+        date: DateTime.now().subtract(const Duration(days: 1)),
+      ),
+    ];
+
+    await _pumpHomeScreen(
+      tester,
+      initialSelectedIndex: 2,
+      entryRepository: EntryRepository.test(
+        watchTransactionsForHousehold: (_) => Stream.value(transactions),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('2 Buchungen'), findsOneWidget);
+    expect(find.text('Ausgaben: 12,00'), findsOneWidget);
+    expect(find.text('Einnahmen: 50,00'), findsOneWidget);
+    expect(find.text('Supermarkt'), findsOneWidget);
+    expect(find.text('Lohn'), findsOneWidget);
+
+    await tester.tap(find.text('Einnahmen'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Lohn'), findsOneWidget);
+    expect(find.text('Supermarkt'), findsNothing);
+  });
+
   testWidgets('shows stream errors', (tester) async {
     await _pumpHomeScreen(
       tester,
