@@ -60,3 +60,15 @@ Konsequenz:
 - Settings traegt Konto, Haushalt und Abmelden
 - Einkaufslisten, To-do-Listen und Homescreen-Widget werden spaetere Feature-
   Bloecke
+
+## 2026-08-06: Listen sind Haushaltsdaten
+
+Einkaufslisten und To-do-Listen werden als geteilte Haushaltsdaten gespeichert.
+Der erste gemeinsame Speicherblock nutzt `shared_list_items` unterhalb des
+jeweiligen Haushalts.
+
+Konsequenz:
+
+- alle Haushaltsmitglieder sehen dieselben Listenpunkte
+- Einkaufslisten und To-dos koennen ein gemeinsames Repository verwenden
+- Loeschen, Sortierung, Historie und Offline-Sync bleiben spaetere Ausbauten

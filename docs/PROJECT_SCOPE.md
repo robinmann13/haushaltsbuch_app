@@ -37,8 +37,8 @@ ersten MVP.
 | Jahresausgaben | im Auswertungs-Tab vorhanden |
 | Ausgaben je Kategorie | vorhanden |
 | App-Navigation mit mehreren Screens | vorhanden |
-| Einkaufslisten | als Listen-Tab vorbereitet |
-| To-do-Listen | lokal interaktiv mit Oberthemen und Abhaken vorbereitet |
+| Einkaufslisten | gespeichert und im Haushalt geteilt |
+| To-do-Listen | gespeichert und im Haushalt geteilt |
 | Fixkosten | geplant |
 | Urlaube | geplant |
 | Offline-Sync | spaeter |
@@ -128,6 +128,18 @@ ersten MVP.
 - createdAt
 - updatedAt
 
+### shared_list_items
+
+- id
+- householdId
+- type
+- group
+- topic
+- title
+- isDone
+- createdAt
+- updatedAt
+
 ## Optionale spaetere Zusammenfassungen
 
 ### monthly_summaries
@@ -176,6 +188,6 @@ implementiert werden.
 - perfektes Desktop-Layout
 - vollstaendige Offline-Synchronisation
 - CSV-/Excel-Export
-- gespeicherte/geteilte Einkaufslisten
-- gespeicherte/geteilte To-do-Listen
+- Loeschen und Sortieren von Listenpunkten
+- Mengen, Notizen oder Verantwortliche an Listenpunkten
 - komplexe Rechteverwaltung fuer Haushalte

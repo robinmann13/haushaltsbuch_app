@@ -4,6 +4,7 @@ import '../../models/auth_user.dart';
 import '../../repositories/auth_repository.dart';
 import '../../repositories/entry_repository.dart';
 import '../../repositories/household_repository.dart';
+import '../../repositories/shared_list_repository.dart';
 import '../home/home_screen.dart';
 import 'login_screen.dart';
 
@@ -13,13 +14,16 @@ class AuthGate extends StatelessWidget {
     AuthRepository? authRepository,
     EntryRepository? entryRepository,
     HouseholdRepository? householdRepository,
+    SharedListRepository? sharedListRepository,
   }) : _authRepository = authRepository,
        _entryRepository = entryRepository,
-       _householdRepository = householdRepository;
+       _householdRepository = householdRepository,
+       _sharedListRepository = sharedListRepository;
 
   final AuthRepository? _authRepository;
   final EntryRepository? _entryRepository;
   final HouseholdRepository? _householdRepository;
+  final SharedListRepository? _sharedListRepository;
 
   @override
   Widget build(BuildContext context) {
@@ -44,6 +48,7 @@ class AuthGate extends StatelessWidget {
         return _HouseholdLoader(
           authRepository: authRepository,
           entryRepository: _entryRepository,
+          sharedListRepository: _sharedListRepository,
           householdRepository: householdRepository,
           user: user,
         );
@@ -56,12 +61,14 @@ class _HouseholdLoader extends StatefulWidget {
   const _HouseholdLoader({
     required this.authRepository,
     this.entryRepository,
+    this.sharedListRepository,
     required this.householdRepository,
     required this.user,
   });
 
   final AuthRepository authRepository;
   final EntryRepository? entryRepository;
+  final SharedListRepository? sharedListRepository;
   final HouseholdRepository householdRepository;
   final AuthUser user;
 
@@ -150,6 +157,7 @@ class _HouseholdLoaderState extends State<_HouseholdLoader> {
         return HomeScreen(
           authRepository: widget.authRepository,
           entryRepository: widget.entryRepository,
+          sharedListRepository: widget.sharedListRepository,
           householdMembership: householdMembership,
           userId: widget.user.id,
           userDisplayName: widget.user.displayName,

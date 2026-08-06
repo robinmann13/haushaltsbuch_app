@@ -4,6 +4,7 @@ import '../../models/entry.dart';
 import '../../repositories/auth_repository.dart';
 import '../../repositories/entry_repository.dart';
 import '../../repositories/household_repository.dart';
+import '../../repositories/shared_list_repository.dart';
 import '../../widgets/app_shell.dart';
 import '../entries/history_screen.dart';
 import '../entries/entry_form_dialog.dart';
@@ -22,7 +23,9 @@ class HomeScreen extends StatefulWidget {
     this.userEmail,
     this.initialSelectedIndex = 0,
     EntryRepository? entryRepository,
-  }) : _entryRepository = entryRepository ?? EntryRepository();
+    SharedListRepository? sharedListRepository,
+  }) : _entryRepository = entryRepository ?? EntryRepository(),
+       _sharedListRepository = sharedListRepository ?? SharedListRepository();
 
   final AuthRepository authRepository;
   final HouseholdMembership householdMembership;
@@ -31,6 +34,7 @@ class HomeScreen extends StatefulWidget {
   final String? userEmail;
   final int initialSelectedIndex;
   final EntryRepository _entryRepository;
+  final SharedListRepository _sharedListRepository;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -152,7 +156,11 @@ class _HomeScreenState extends State<HomeScreen> {
     }
 
     if (_selectedIndex == 3) {
-      return ListsScreen(people: [_defaultPerson]);
+      return ListsScreen(
+        householdId: household.id,
+        sharedListRepository: widget._sharedListRepository,
+        people: [_defaultPerson],
+      );
     }
 
     if (_selectedIndex == 4) {

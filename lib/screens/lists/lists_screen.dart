@@ -1,10 +1,20 @@
 import 'package:flutter/material.dart';
 
+import '../../models/shared_list_item.dart';
+import '../../repositories/shared_list_repository.dart';
+
 enum ListsMode { shopping, todos }
 
 class ListsScreen extends StatefulWidget {
-  const ListsScreen({super.key, required this.people});
+  const ListsScreen({
+    super.key,
+    required this.householdId,
+    required this.sharedListRepository,
+    required this.people,
+  });
 
+  final String householdId;
+  final SharedListRepository sharedListRepository;
   final List<String> people;
 
   @override
@@ -13,19 +23,15 @@ class ListsScreen extends StatefulWidget {
 
 class _ListsScreenState extends State<ListsScreen> {
   ListsMode _mode = ListsMode.shopping;
+  final _shoppingTitleController = TextEditingController();
   final _todoTopicController = TextEditingController();
   final _todoTitleController = TextEditingController();
-  final List<TodoItemDraft> _todoItems = [
-    TodoItemDraft(
-      listName: 'Gemeinsam',
-      topic: 'Haushalt',
-      title: 'Kueche aufraeumen',
-    ),
-  ];
+  String _selectedShoppingCategory = 'Supermarkt';
   String _selectedTodoList = 'Gemeinsam';
 
   @override
   void dispose() {
+    _shoppingTitleController.dispose();
     _todoTopicController.dispose();
     _todoTitleController.dispose();
     super.dispose();
@@ -33,45 +39,79 @@ class _ListsScreenState extends State<ListsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
-      children: [
-        SegmentedButton<ListsMode>(
-          segments: const [
-            ButtonSegment(
-              value: ListsMode.shopping,
-              icon: Icon(Icons.shopping_cart_outlined),
-              label: Text('Einkauf'),
+    return StreamBuilder<List<SharedListItem>>(
+      stream: widget.sharedListRepository.watchItemsForHousehold(
+        widget.householdId,
+      ),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Center(child: CircularProgressIndicator());
+        }
+
+        if (snapshot.hasError) {
+          return Center(child: Text(snapshot.error.toString()));
+        }
+
+        final items = snapshot.data ?? const <SharedListItem>[];
+
+        return ListView(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+          children: [
+            SegmentedButton<ListsMode>(
+              segments: const [
+                ButtonSegment(
+                  value: ListsMode.shopping,
+                  icon: Icon(Icons.shopping_cart_outlined),
+                  label: Text('Einkauf'),
+                ),
+                ButtonSegment(
+                  value: ListsMode.todos,
+                  icon: Icon(Icons.checklist),
+                  label: Text('To-do'),
+                ),
+              ],
+              selected: {_mode},
+              onSelectionChanged: (selection) {
+                setState(() {
+                  _mode = selection.first;
+                });
+              },
             ),
-            ButtonSegment(
-              value: ListsMode.todos,
-              icon: Icon(Icons.checklist),
-              label: Text('To-do'),
-            ),
+            const SizedBox(height: 16),
+            if (_mode == ListsMode.shopping)
+              _ShoppingListsOverview(
+                selectedCategory: _selectedShoppingCategory,
+                titleController: _shoppingTitleController,
+                items: items
+                    .where((item) => item.type == SharedListType.shopping)
+                    .toList(growable: false),
+                onCategorySelected: _selectShoppingCategory,
+                onAddItem: _addShoppingItem,
+                onToggleItem: _toggleItem,
+              )
+            else
+              _TodoListsOverview(
+                people: widget.people,
+                selectedList: _selectedTodoList,
+                topicController: _todoTopicController,
+                titleController: _todoTitleController,
+                items: items
+                    .where((item) => item.type == SharedListType.todo)
+                    .toList(growable: false),
+                onListSelected: _selectTodoList,
+                onAddTodo: _addTodo,
+                onToggleTodo: _toggleItem,
+              ),
           ],
-          selected: {_mode},
-          onSelectionChanged: (selection) {
-            setState(() {
-              _mode = selection.first;
-            });
-          },
-        ),
-        const SizedBox(height: 16),
-        if (_mode == ListsMode.shopping)
-          const _ShoppingListsOverview()
-        else
-          _TodoListsOverview(
-            people: widget.people,
-            selectedList: _selectedTodoList,
-            topicController: _todoTopicController,
-            titleController: _todoTitleController,
-            items: _todoItems,
-            onListSelected: _selectTodoList,
-            onAddTodo: _addTodo,
-            onToggleTodo: _toggleTodo,
-          ),
-      ],
+        );
+      },
     );
+  }
+
+  void _selectShoppingCategory(String category) {
+    setState(() {
+      _selectedShoppingCategory = category;
+    });
   }
 
   void _selectTodoList(String listName) {
@@ -80,53 +120,80 @@ class _ListsScreenState extends State<ListsScreen> {
     });
   }
 
-  void _addTodo() {
-    final title = _todoTitleController.text.trim();
+  Future<void> _addShoppingItem() async {
+    final title = _shoppingTitleController.text.trim();
 
     if (title.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Bitte eine Aufgabe eingeben.')),
-      );
+      _showMessage('Bitte einen Einkaufsartikel eingeben.');
       return;
     }
 
-    setState(() {
-      _todoItems.add(
-        TodoItemDraft(
-          listName: _selectedTodoList,
-          topic: _todoTopicController.text.trim().isEmpty
-              ? 'Allgemein'
-              : _todoTopicController.text.trim(),
-          title: title,
-        ),
+    try {
+      await widget.sharedListRepository.createItem(
+        householdId: widget.householdId,
+        type: SharedListType.shopping,
+        group: _selectedShoppingCategory,
+        title: title,
+      );
+      _shoppingTitleController.clear();
+    } catch (e) {
+      _showMessage(e.toString());
+    }
+  }
+
+  Future<void> _addTodo() async {
+    final title = _todoTitleController.text.trim();
+
+    if (title.isEmpty) {
+      _showMessage('Bitte eine Aufgabe eingeben.');
+      return;
+    }
+
+    try {
+      await widget.sharedListRepository.createItem(
+        householdId: widget.householdId,
+        type: SharedListType.todo,
+        group: _selectedTodoList,
+        topic: _todoTopicController.text.trim().isEmpty
+            ? 'Allgemein'
+            : _todoTopicController.text.trim(),
+        title: title,
       );
       _todoTitleController.clear();
-    });
+    } catch (e) {
+      _showMessage(e.toString());
+    }
   }
 
-  void _toggleTodo(TodoItemDraft item, bool value) {
-    setState(() {
-      item.isDone = value;
-    });
+  Future<void> _toggleItem(SharedListItem item, bool value) async {
+    try {
+      await widget.sharedListRepository.updateDone(
+        householdId: widget.householdId,
+        itemId: item.id,
+        isDone: value,
+      );
+    } catch (e) {
+      _showMessage(e.toString());
+    }
   }
-}
 
-class TodoItemDraft {
-  TodoItemDraft({
-    required this.listName,
-    required this.topic,
-    required this.title,
-    this.isDone = false,
-  });
-
-  final String listName;
-  final String topic;
-  final String title;
-  bool isDone;
+  void _showMessage(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
+  }
 }
 
 class _ShoppingListsOverview extends StatelessWidget {
-  const _ShoppingListsOverview();
+  const _ShoppingListsOverview({
+    required this.selectedCategory,
+    required this.titleController,
+    required this.items,
+    required this.onCategorySelected,
+    required this.onAddItem,
+    required this.onToggleItem,
+  });
 
   static const categories = [
     ('Supermarkt', Icons.local_grocery_store_outlined),
@@ -134,19 +201,61 @@ class _ShoppingListsOverview extends StatelessWidget {
     ('Drogerie', Icons.spa_outlined),
   ];
 
+  final String selectedCategory;
+  final TextEditingController titleController;
+  final List<SharedListItem> items;
+  final ValueChanged<String> onCategorySelected;
+  final VoidCallback onAddItem;
+  final void Function(SharedListItem item, bool value) onToggleItem;
+
   @override
   Widget build(BuildContext context) {
+    final visibleItems = items
+        .where((item) => item.group == selectedCategory)
+        .toList(growable: false);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text('Einkaufslisten', style: Theme.of(context).textTheme.titleMedium),
         const SizedBox(height: 8),
-        for (final (title, icon) in categories)
-          _ListSectionTile(
-            icon: icon,
-            title: title,
-            subtitle: 'Noch keine Eintraege.',
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final (title, icon) in categories)
+              ChoiceChip(
+                avatar: Icon(icon),
+                label: Text(title),
+                selected: selectedCategory == title,
+                onSelected: (selected) {
+                  if (selected) {
+                    onCategorySelected(title);
+                  }
+                },
+              ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        TextField(
+          controller: titleController,
+          decoration: InputDecoration(
+            labelText: 'Artikel',
+            hintText: 'Milch',
+            suffixIcon: IconButton(
+              onPressed: onAddItem,
+              icon: const Icon(Icons.add),
+              tooltip: 'Artikel hinzufuegen',
+            ),
           ),
+          onSubmitted: (_) => onAddItem(),
+        ),
+        const SizedBox(height: 16),
+        if (visibleItems.isEmpty)
+          const Text('Noch keine Eintraege.')
+        else
+          for (final item in visibleItems)
+            _SharedListCheckboxTile(item: item, onToggle: onToggleItem),
       ],
     );
   }
@@ -168,21 +277,21 @@ class _TodoListsOverview extends StatelessWidget {
   final String selectedList;
   final TextEditingController topicController;
   final TextEditingController titleController;
-  final List<TodoItemDraft> items;
+  final List<SharedListItem> items;
   final ValueChanged<String> onListSelected;
   final VoidCallback onAddTodo;
-  final void Function(TodoItemDraft item, bool value) onToggleTodo;
+  final void Function(SharedListItem item, bool value) onToggleTodo;
 
   @override
   Widget build(BuildContext context) {
     final todoLists = ['Gemeinsam', ...people];
     final visibleItems = items
-        .where((item) => item.listName == selectedList)
+        .where((item) => item.group == selectedList)
         .toList(growable: false);
-    final topics = <String, List<TodoItemDraft>>{};
+    final topics = <String, List<SharedListItem>>{};
 
     for (final item in visibleItems) {
-      topics.putIfAbsent(item.topic, () => []).add(item);
+      topics.putIfAbsent(item.topic ?? 'Allgemein', () => []).add(item);
     }
 
     return Column(
@@ -241,17 +350,7 @@ class _TodoListsOverview extends StatelessWidget {
             Text(topic.key, style: Theme.of(context).textTheme.titleSmall),
             const SizedBox(height: 4),
             for (final item in topic.value)
-              CheckboxListTile(
-                contentPadding: EdgeInsets.zero,
-                value: item.isDone,
-                onChanged: (value) => onToggleTodo(item, value ?? false),
-                title: Text(
-                  item.title,
-                  style: item.isDone
-                      ? const TextStyle(decoration: TextDecoration.lineThrough)
-                      : null,
-                ),
-              ),
+              _SharedListCheckboxTile(item: item, onToggle: onToggleTodo),
             const SizedBox(height: 8),
           ],
       ],
@@ -259,29 +358,24 @@ class _TodoListsOverview extends StatelessWidget {
   }
 }
 
-class _ListSectionTile extends StatelessWidget {
-  const _ListSectionTile({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-  });
+class _SharedListCheckboxTile extends StatelessWidget {
+  const _SharedListCheckboxTile({required this.item, required this.onToggle});
 
-  final IconData icon;
-  final String title;
-  final String subtitle;
+  final SharedListItem item;
+  final void Function(SharedListItem item, bool value) onToggle;
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(
-      leading: Icon(icon),
-      title: Text(title),
-      subtitle: Text(subtitle),
-      trailing: const Icon(Icons.chevron_right),
-      onTap: () {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Liste ist noch nicht verbunden.')),
-        );
-      },
+    return CheckboxListTile(
+      contentPadding: EdgeInsets.zero,
+      value: item.isDone,
+      onChanged: (value) => onToggle(item, value ?? false),
+      title: Text(
+        item.title,
+        style: item.isDone
+            ? const TextStyle(decoration: TextDecoration.lineThrough)
+            : null,
+      ),
     );
   }
 }

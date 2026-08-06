@@ -101,6 +101,10 @@ Diese Checks gelten, bis die automatisierten Tests stehen:
   sowie To-do-Listen Gemeinsam und pro Person: erledigt
 - To-do-Listen legen Aufgaben unter Oberthemen an und koennen Aufgaben
   abhaken: erledigt
+- Einkaufslisten legen geteilte Artikel an und koennen Artikel abhaken:
+  erledigt
+- Listen-Tab verwendet ein injizierbares Shared-List-Repository statt direkte
+  Firebase-Zugriffe im Widget-Test: erledigt
 - AuthGate ohne Nutzer zeigt Login: erledigt
 - Angemeldeter Nutzer mit Haushalt zeigt Home: erledigt
 - AuthGate zeigt Household-Fehler mit Retry und Abmelden: erledigt

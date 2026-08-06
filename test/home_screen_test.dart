@@ -4,10 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:haushaltsbuch_app/models/entry.dart';
 import 'package:haushaltsbuch_app/models/household.dart';
+import 'package:haushaltsbuch_app/models/shared_list_item.dart';
 import 'package:haushaltsbuch_app/models/user_membership.dart';
 import 'package:haushaltsbuch_app/repositories/auth_repository.dart';
 import 'package:haushaltsbuch_app/repositories/entry_repository.dart';
 import 'package:haushaltsbuch_app/repositories/household_repository.dart';
+import 'package:haushaltsbuch_app/repositories/shared_list_repository.dart';
 import 'package:haushaltsbuch_app/screens/home/home_screen.dart';
 
 void main() {
@@ -224,7 +226,20 @@ void main() {
   testWidgets('lists tab shows shopping and todo list sections', (
     tester,
   ) async {
-    await _pumpHomeScreen(tester, entryRepository: EntryRepository.test());
+    await _pumpHomeScreen(
+      tester,
+      entryRepository: EntryRepository.test(),
+      sharedListRepository: SharedListRepository.test(
+        watchItemsForHousehold: (_) => Stream.value([
+          _listItem(
+            id: 'milk',
+            type: SharedListType.shopping,
+            group: 'Supermarkt',
+            title: 'Milch',
+          ),
+        ]),
+      ),
+    );
     await tester.pump();
 
     await tester.tap(find.text('Listen'));
@@ -234,6 +249,7 @@ void main() {
     expect(find.text('Supermarkt'), findsOneWidget);
     expect(find.text('Online Shopping'), findsOneWidget);
     expect(find.text('Drogerie'), findsOneWidget);
+    expect(find.text('Milch'), findsWidgets);
 
     await tester.tap(find.text('To-do'));
     await tester.pumpAndSettle();
@@ -246,10 +262,83 @@ void main() {
   testWidgets('todo lists add grouped tasks and toggle completion', (
     tester,
   ) async {
-    await _pumpHomeScreen(tester, entryRepository: EntryRepository.test());
+    final controller = StreamController<List<SharedListItem>>();
+    var items = [
+      _listItem(
+        id: 'kitchen',
+        type: SharedListType.todo,
+        group: 'Gemeinsam',
+        topic: 'Haushalt',
+        title: 'Kueche aufraeumen',
+      ),
+    ];
+    String? createdHouseholdId;
+    SharedListType? createdType;
+    String? createdGroup;
+    String? createdTopic;
+    String? createdTitle;
+    String? updatedHouseholdId;
+    String? updatedItemId;
+    bool? updatedDone;
+
+    await _pumpHomeScreen(
+      tester,
+      entryRepository: EntryRepository.test(),
+      sharedListRepository: SharedListRepository.test(
+        watchItemsForHousehold: (_) => controller.stream,
+        createItem:
+            ({
+              required householdId,
+              required type,
+              required group,
+              required title,
+              topic,
+            }) async {
+              createdHouseholdId = householdId;
+              createdType = type;
+              createdGroup = group;
+              createdTopic = topic;
+              createdTitle = title;
+              items = [
+                ...items,
+                _listItem(
+                  id: 'tires',
+                  type: type,
+                  group: group,
+                  topic: topic,
+                  title: title,
+                ),
+              ];
+              controller.add(items);
+              return 'tires';
+            },
+        updateDone:
+            ({required householdId, required itemId, required isDone}) async {
+              updatedHouseholdId = householdId;
+              updatedItemId = itemId;
+              updatedDone = isDone;
+              items = [
+                for (final item in items)
+                  if (item.id == itemId)
+                    _listItem(
+                      id: item.id,
+                      type: item.type,
+                      group: item.group,
+                      topic: item.topic,
+                      title: item.title,
+                      isDone: isDone,
+                    )
+                  else
+                    item,
+              ];
+              controller.add(items);
+            },
+      ),
+    );
     await tester.pump();
 
     await tester.tap(find.text('Listen'));
+    controller.add(items);
     await tester.pumpAndSettle();
     await tester.tap(find.text('To-do'));
     await tester.pumpAndSettle();
@@ -267,6 +356,11 @@ void main() {
 
     expect(find.text('Auto'), findsWidgets);
     expect(find.text('Reifen pruefen'), findsOneWidget);
+    expect(createdHouseholdId, 'household-1');
+    expect(createdType, SharedListType.todo);
+    expect(createdGroup, 'Gemeinsam');
+    expect(createdTopic, 'Auto');
+    expect(createdTitle, 'Reifen pruefen');
 
     final checkbox = find.widgetWithText(CheckboxListTile, 'Reifen pruefen');
     expect(tester.widget<CheckboxListTile>(checkbox).value, isFalse);
@@ -275,11 +369,98 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tester.widget<CheckboxListTile>(checkbox).value, isTrue);
+    expect(updatedHouseholdId, 'household-1');
+    expect(updatedItemId, 'tires');
+    expect(updatedDone, isTrue);
 
     await tester.tap(find.text('Robin'));
     await tester.pumpAndSettle();
 
     expect(find.text('Noch keine Aufgaben.'), findsOneWidget);
+
+    await controller.close();
+  });
+
+  testWidgets('shopping lists add shared items and toggle completion', (
+    tester,
+  ) async {
+    final controller = StreamController<List<SharedListItem>>();
+    var items = <SharedListItem>[];
+    String? createdGroup;
+    String? createdTitle;
+    String? updatedItemId;
+
+    await _pumpHomeScreen(
+      tester,
+      entryRepository: EntryRepository.test(),
+      sharedListRepository: SharedListRepository.test(
+        watchItemsForHousehold: (_) => controller.stream,
+        createItem:
+            ({
+              required householdId,
+              required type,
+              required group,
+              required title,
+              topic,
+            }) async {
+              createdGroup = group;
+              createdTitle = title;
+              items = [
+                ...items,
+                _listItem(id: 'milk', type: type, group: group, title: title),
+              ];
+              controller.add(items);
+              return 'milk';
+            },
+        updateDone:
+            ({required householdId, required itemId, required isDone}) async {
+              updatedItemId = itemId;
+              items = [
+                for (final item in items)
+                  if (item.id == itemId)
+                    _listItem(
+                      id: item.id,
+                      type: item.type,
+                      group: item.group,
+                      title: item.title,
+                      isDone: isDone,
+                    )
+                  else
+                    item,
+              ];
+              controller.add(items);
+            },
+      ),
+    );
+    await tester.pump();
+
+    await tester.tap(find.text('Listen'));
+    controller.add(items);
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.widgetWithText(TextField, 'Artikel'), 'Milch');
+    await tester.tap(find.byTooltip('Artikel hinzufuegen'));
+    await tester.pumpAndSettle();
+
+    expect(createdGroup, 'Supermarkt');
+    expect(createdTitle, 'Milch');
+    expect(find.text('Milch'), findsWidgets);
+
+    final checkbox = find.widgetWithText(CheckboxListTile, 'Milch');
+    expect(tester.widget<CheckboxListTile>(checkbox).value, isFalse);
+
+    await tester.tap(checkbox);
+    await tester.pumpAndSettle();
+
+    expect(tester.widget<CheckboxListTile>(checkbox).value, isTrue);
+    expect(updatedItemId, 'milk');
+
+    await tester.tap(find.text('Drogerie'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Noch keine Eintraege.'), findsOneWidget);
+
+    await controller.close();
   });
 
   testWidgets('history shows month totals and filters by transaction type', (
@@ -461,6 +642,7 @@ Future<void> _tapSave(WidgetTester tester) async {
 Future<void> _pumpHomeScreen(
   WidgetTester tester, {
   required EntryRepository entryRepository,
+  SharedListRepository? sharedListRepository,
   int initialSelectedIndex = 0,
 }) {
   return tester.pumpWidget(
@@ -468,6 +650,8 @@ Future<void> _pumpHomeScreen(
       home: HomeScreen(
         authRepository: AuthRepository.test(),
         entryRepository: entryRepository,
+        sharedListRepository:
+            sharedListRepository ?? SharedListRepository.test(),
         householdMembership: const HouseholdMembership(
           household: Household(
             id: 'household-1',
@@ -488,6 +672,25 @@ Future<void> _pumpHomeScreen(
         initialSelectedIndex: initialSelectedIndex,
       ),
     ),
+  );
+}
+
+SharedListItem _listItem({
+  required String id,
+  required SharedListType type,
+  required String group,
+  required String title,
+  String? topic,
+  bool isDone = false,
+}) {
+  return SharedListItem(
+    id: id,
+    householdId: 'household-1',
+    type: type,
+    group: group,
+    title: title,
+    topic: topic,
+    isDone: isDone,
   );
 }
 

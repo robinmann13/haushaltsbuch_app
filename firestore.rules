@@ -43,6 +43,10 @@ service cloud.firestore {
         allow read, write: if hasActiveMembership(householdId);
       }
 
+      match /shared_list_items/{listItemId} {
+        allow read, write: if hasActiveMembership(householdId);
+      }
+
       match /fixed_costs/{fixedCostId} {
         allow read, write: if hasActiveMembership(householdId);
       }

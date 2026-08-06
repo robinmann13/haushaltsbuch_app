@@ -6,6 +6,7 @@ import 'package:haushaltsbuch_app/models/user_membership.dart';
 import 'package:haushaltsbuch_app/repositories/auth_repository.dart';
 import 'package:haushaltsbuch_app/repositories/entry_repository.dart';
 import 'package:haushaltsbuch_app/repositories/household_repository.dart';
+import 'package:haushaltsbuch_app/repositories/shared_list_repository.dart';
 import 'package:haushaltsbuch_app/screens/auth/auth_gate.dart';
 
 void main() {
@@ -45,6 +46,7 @@ void main() {
             ),
           ),
           entryRepository: EntryRepository.test(),
+          sharedListRepository: SharedListRepository.test(),
           householdRepository: HouseholdRepository.test(
             getOrCreatePrivateHouseholdForUser: ({required userId}) async {
               return _householdMembership(userId: userId);
