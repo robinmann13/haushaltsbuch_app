@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/utils/money_utils.dart';
 import '../../models/entry.dart';
+import '../../models/month_summary.dart';
 import '../../repositories/auth_repository.dart';
 import '../../repositories/entry_repository.dart';
 import '../../repositories/household_repository.dart';
@@ -148,28 +149,17 @@ class _HomeScreenState extends State<HomeScreen> {
 
                     final transactions =
                         snapshot.data ?? const <HouseholdTransaction>[];
-                    final monthlyTransactions =
-                        transactions
-                            .where(
-                              (transaction) =>
-                                  transaction.yearMonth == selectedYearMonth,
-                            )
-                            .toList()
-                          ..sort((a, b) => b.date.compareTo(a.date));
-                    final summary = _MonthSummary.fromTransactions(
+                    final monthlyTransactions = transactionsForMonth(
+                      transactions,
+                      selectedYearMonth,
+                    );
+                    final summary = MonthSummary.fromTransactions(
                       monthlyTransactions,
                     );
-                    final visibleTransactions = _selectedExpenseCategory == null
-                        ? monthlyTransactions
-                        : monthlyTransactions
-                              .where(
-                                (transaction) =>
-                                    transaction.type ==
-                                        TransactionType.expense &&
-                                    transaction.category ==
-                                        _selectedExpenseCategory,
-                              )
-                              .toList();
+                    final visibleTransactions = visibleTransactionsForCategory(
+                      transactions: monthlyTransactions,
+                      selectedExpenseCategory: _selectedExpenseCategory,
+                    );
 
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -299,81 +289,6 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
-class _MonthSummary {
-  const _MonthSummary({
-    required this.incomeCent,
-    required this.expenseCent,
-    required this.expenseCategories,
-  });
-
-  final int incomeCent;
-  final int expenseCent;
-  final List<_CategoryExpenseSummary> expenseCategories;
-
-  int get balanceCent => incomeCent - expenseCent;
-
-  factory _MonthSummary.fromTransactions(
-    List<HouseholdTransaction> transactions,
-  ) {
-    var incomeCent = 0;
-    var expenseCent = 0;
-    final categories = <String, _MutableCategoryExpenseSummary>{};
-
-    for (final transaction in transactions) {
-      switch (transaction.type) {
-        case TransactionType.income:
-          incomeCent += transaction.amountCent;
-        case TransactionType.expense:
-          expenseCent += transaction.amountCent;
-          final summary = categories.putIfAbsent(
-            transaction.category,
-            () => _MutableCategoryExpenseSummary(transaction.category),
-          );
-          summary.amountCent += transaction.amountCent;
-          summary.count += 1;
-      }
-    }
-
-    final expenseCategories =
-        categories.values
-            .map(
-              (summary) => _CategoryExpenseSummary(
-                amountCent: summary.amountCent,
-                category: summary.category,
-                count: summary.count,
-              ),
-            )
-            .toList()
-          ..sort((a, b) => b.amountCent.compareTo(a.amountCent));
-
-    return _MonthSummary(
-      incomeCent: incomeCent,
-      expenseCent: expenseCent,
-      expenseCategories: expenseCategories,
-    );
-  }
-}
-
-class _MutableCategoryExpenseSummary {
-  _MutableCategoryExpenseSummary(this.category);
-
-  final String category;
-  int amountCent = 0;
-  int count = 0;
-}
-
-class _CategoryExpenseSummary {
-  const _CategoryExpenseSummary({
-    required this.amountCent,
-    required this.category,
-    required this.count,
-  });
-
-  final int amountCent;
-  final String category;
-  final int count;
-}
-
 class _MonthSummaryView extends StatelessWidget {
   const _MonthSummaryView({
     required this.summary,
@@ -382,7 +297,7 @@ class _MonthSummaryView extends StatelessWidget {
     this.selectedCategory,
   });
 
-  final _MonthSummary summary;
+  final MonthSummary summary;
   final ValueChanged<String> onCategorySelected;
   final VoidCallback onClearCategory;
   final String? selectedCategory;
@@ -463,7 +378,7 @@ class _CategoryExpenseRow extends StatelessWidget {
     required this.onTap,
   });
 
-  final _CategoryExpenseSummary category;
+  final CategoryExpenseSummary category;
   final bool isSelected;
   final VoidCallback onTap;
 

@@ -60,16 +60,19 @@ Ziel: Manuelle Tests werden in wiederholbare Tests ueberfuehrt.
 Umfang:
 
 - veralteten Counter-Test ersetzen: erledigt
-- pure Logik fuer Betrag, Datum, Monat und Kategorien testbar machen: gestartet
+- pure Logik fuer Betrag, Datum, Monat, Summary und Kategorien testbar machen:
+  gestartet
 - Firebase-Abhaengigkeiten im Widget-Test durch Fakes/Injections umgehen:
   gestartet fuer Login und Buchungsdialog
 - Chrome-Testlauf fuer erste Test-Baseline herstellen: erledigt
+- Monatszusammenfassung und Kategorie-Filter als pure Logik testen: erledigt
 
 Akzeptanz:
 
 - `flutter test` laeuft gruen: erledigt
 - `flutter test -d chrome` laeuft fuer Unit-, Login- und Dialog-Widget-Baseline
   gruen: erledigt
+- Kategorie-Summen, Monatsfilter und Kategorie-Filter sind getestet: erledigt
 - manuelle Checkliste bleibt als Backup dokumentiert
 
 ## Milestone 3: App-Struktur und Navigation ordnen

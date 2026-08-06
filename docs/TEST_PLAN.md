@@ -15,13 +15,15 @@ Die erste Test-Baseline ist hergestellt:
 - der alte Flutter-Counter-Test wurde entfernt
 - Geldlogik wird in `core/utils/money_utils.dart` getestet
 - Monats- und Kategorie-Basics werden getestet
+- Monatszusammenfassung und Kategorie-Filter werden getestet
 - der Login-Screen wird mit einem Fake-Auth-Repository getestet
 - der Buchungsdialog wird mit einem Fake-Entry-Repository getestet
 - `flutter test` laeuft gruen
 - `flutter test -d chrome` laeuft gruen
 
 Der naechste Testausbau betrifft AuthGate/Home-Widget-Tests mit ersetzbaren
-Firebase-Abhaengigkeiten und die Kategorie-/Filteransicht im Home-Screen.
+Firebase-Abhaengigkeiten und die UI-Anzeige der Kategorie-/Filteransicht im
+Home-Screen.
 
 ## Zielbild
 
@@ -58,6 +60,11 @@ Diese Checks gelten, bis die automatisierten Tests stehen:
 - Datum erzeugt `yearMonth` im Format `YYYY-MM`: erledigt
 - Kategorien werden passend zu Ausgabe/Einnahme geliefert: erledigt
 - Notizvorschlaege werden passend zur Kategorie geliefert: erledigt
+- Monatszusammenfassung berechnet Einnahmen, Ausgaben, Saldo und Kategorien:
+  erledigt
+- Monatsfilter zeigt nur den gewaehlten Monat und sortiert neueste zuerst:
+  erledigt
+- Kategorie-Filter zeigt nur Ausgaben der gewaehlten Kategorie: erledigt
 
 ### Widget
 
