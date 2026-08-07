@@ -28,10 +28,13 @@ class SharedListRemoteService {
     required SharedListType type,
     required String group,
     required String title,
+    required int sortOrder,
+    String? quantity,
     String? topic,
   }) async {
     final document = _items(householdId).doc();
     final cleanTopic = topic?.trim();
+    final cleanQuantity = quantity?.trim();
 
     await document.set({
       'householdId': householdId,
@@ -39,6 +42,9 @@ class SharedListRemoteService {
       'group': group.trim(),
       'title': title.trim(),
       'isDone': false,
+      'sortOrder': sortOrder,
+      if (cleanQuantity != null && cleanQuantity.isNotEmpty)
+        'quantity': cleanQuantity,
       if (cleanTopic != null && cleanTopic.isNotEmpty) 'topic': cleanTopic,
       'createdAt': FieldValue.serverTimestamp(),
       'updatedAt': FieldValue.serverTimestamp(),
@@ -64,6 +70,22 @@ class SharedListRemoteService {
   }) {
     return _items(householdId).doc(itemId).delete();
   }
+
+  Future<void> updateOrder({
+    required String householdId,
+    required List<String> itemIds,
+  }) {
+    final batch = _firestore.batch();
+
+    for (var index = 0; index < itemIds.length; index++) {
+      batch.update(_items(householdId).doc(itemIds[index]), {
+        'sortOrder': index * 1000,
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+    }
+
+    return batch.commit();
+  }
 }
 
 int _compareItems(SharedListItem a, SharedListItem b) {
@@ -75,6 +97,9 @@ int _compareItems(SharedListItem a, SharedListItem b) {
 
   final topicCompare = (a.topic ?? '').compareTo(b.topic ?? '');
   if (topicCompare != 0) return topicCompare;
+
+  final sortCompare = a.sortOrder.compareTo(b.sortOrder);
+  if (sortCompare != 0) return sortCompare;
 
   final aCreatedAt = a.createdAt;
   final bCreatedAt = b.createdAt;

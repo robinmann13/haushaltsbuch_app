@@ -37,8 +37,8 @@ ersten MVP.
 | Jahresausgaben | im Auswertungs-Tab vorhanden |
 | Ausgaben je Kategorie | vorhanden |
 | App-Navigation mit mehreren Screens | vorhanden |
-| Einkaufslisten | gespeichert/geteilt, abhaken, ausblenden und loeschen |
-| To-do-Listen | gespeichert/geteilt, abhaken, ausblenden und loeschen |
+| Einkaufslisten | gespeichert/geteilt, Mengen, sortieren, abhaken, ausblenden und loeschen |
+| To-do-Listen | gespeichert/geteilt, sortieren, abhaken, ausblenden und loeschen |
 | Fixkosten | geplant |
 | Urlaube | geplant |
 | Offline-Sync | spaeter |
@@ -136,7 +136,9 @@ ersten MVP.
 - group
 - topic
 - title
+- quantity
 - isDone
+- sortOrder
 - createdAt
 - updatedAt
 
@@ -188,6 +190,5 @@ implementiert werden.
 - perfektes Desktop-Layout
 - vollstaendige Offline-Synchronisation
 - CSV-/Excel-Export
-- Sortieren von Listenpunkten
-- Mengen oder Notizen an Listenpunkten
+- Notizen an Listenpunkten
 - komplexe Rechteverwaltung fuer Haushalte

@@ -22,6 +22,8 @@ class SharedListItem {
     required this.group,
     required this.title,
     required this.isDone,
+    required this.sortOrder,
+    this.quantity,
     this.topic,
     this.createdAt,
     this.updatedAt,
@@ -33,6 +35,8 @@ class SharedListItem {
   final String group;
   final String title;
   final bool isDone;
+  final int sortOrder;
+  final String? quantity;
   final String? topic;
   final DateTime? createdAt;
   final DateTime? updatedAt;
@@ -49,6 +53,8 @@ class SharedListItem {
       group: data['group'] as String? ?? '',
       title: data['title'] as String? ?? '',
       isDone: data['isDone'] as bool? ?? false,
+      sortOrder: data['sortOrder'] as int? ?? 0,
+      quantity: data['quantity'] as String?,
       topic: data['topic'] as String?,
       createdAt: _readDateTime(data['createdAt']),
       updatedAt: _readDateTime(data['updatedAt']),

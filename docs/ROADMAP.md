@@ -109,6 +109,8 @@ Umfang:
 - Einkaufslisten und To-do-Listen als geteilte Haushaltsdaten speichern:
   erledigt
 - Listenpunkte loeschen und erledigte Punkte ausblenden: erledigt
+- Listenpunkte per Drag-and-drop sortieren: erledigt
+- Mengen bei Einkaufsartikeln speichern und anzeigen: erledigt
 - Settings-Grundlage mit Konto, Haushalt und Abmelden anbinden: erledigt
 - wiederverwendbare Eingabewidgets nur dann bauen, wenn sie direkt gebraucht
   werden: gestartet
@@ -131,5 +133,4 @@ Ziel: Urlaubsausgaben getrennt erfassen und auswerten.
 - CSV-/Excel-Export
 - Offline-Sync
 - gemeinsame Haushaltsorganisation
-- Listenpunkte sortieren
-- Einkaufslisten um Mengen/Notizen erweitern
+- Einkaufslisten um Notizen erweitern

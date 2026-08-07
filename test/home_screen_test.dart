@@ -236,6 +236,7 @@ void main() {
             type: SharedListType.shopping,
             group: 'Supermarkt',
             title: 'Milch',
+            quantity: '2 Liter',
           ),
         ]),
       ),
@@ -250,6 +251,7 @@ void main() {
     expect(find.text('Online Shopping'), findsOneWidget);
     expect(find.text('Drogerie'), findsOneWidget);
     expect(find.text('Milch'), findsWidgets);
+    expect(find.text('2 Liter'), findsWidgets);
 
     await tester.tap(find.text('To-do'));
     await tester.pumpAndSettle();
@@ -294,6 +296,8 @@ void main() {
               required type,
               required group,
               required title,
+              required sortOrder,
+              quantity,
               topic,
             }) async {
               createdHouseholdId = householdId;
@@ -309,6 +313,7 @@ void main() {
                   group: group,
                   topic: topic,
                   title: title,
+                  sortOrder: sortOrder,
                 ),
               ];
               controller.add(items);
@@ -329,6 +334,7 @@ void main() {
                       topic: item.topic,
                       title: item.title,
                       isDone: isDone,
+                      sortOrder: item.sortOrder,
                     )
                   else
                     item,
@@ -404,7 +410,7 @@ void main() {
       findsOneWidget,
     );
 
-    final deleteButton = find.byTooltip('Listenpunkt loeschen');
+    final deleteButton = find.byTooltip('Listenpunkt loeschen').first;
     await tester.ensureVisible(deleteButton);
     await tester.tap(deleteButton);
     await tester.pumpAndSettle();
@@ -427,8 +433,10 @@ void main() {
     var items = <SharedListItem>[];
     String? createdGroup;
     String? createdTitle;
+    String? createdQuantity;
     String? updatedItemId;
     String? deletedItemId;
+    List<String>? updatedOrder;
 
     await _pumpHomeScreen(
       tester,
@@ -441,13 +449,23 @@ void main() {
               required type,
               required group,
               required title,
+              required sortOrder,
+              quantity,
               topic,
             }) async {
               createdGroup = group;
               createdTitle = title;
+              createdQuantity = quantity;
               items = [
                 ...items,
-                _listItem(id: 'milk', type: type, group: group, title: title),
+                _listItem(
+                  id: 'milk',
+                  type: type,
+                  group: group,
+                  title: title,
+                  quantity: quantity,
+                  sortOrder: sortOrder,
+                ),
               ];
               controller.add(items);
               return 'milk';
@@ -464,6 +482,8 @@ void main() {
                       group: item.group,
                       title: item.title,
                       isDone: isDone,
+                      quantity: item.quantity,
+                      sortOrder: item.sortOrder,
                     )
                   else
                     item,
@@ -478,21 +498,52 @@ void main() {
           ];
           controller.add(items);
         },
+        updateOrder: ({required householdId, required itemIds}) async {
+          updatedOrder = itemIds;
+          items = [
+            for (final itemId in itemIds)
+              items.firstWhere((item) => item.id == itemId),
+          ];
+          controller.add(items);
+        },
       ),
     );
     await tester.pump();
 
     await tester.tap(find.text('Listen'));
+    items = [
+      _listItem(
+        id: 'bread',
+        type: SharedListType.shopping,
+        group: 'Supermarkt',
+        title: 'Brot',
+        quantity: '1 Laib',
+      ),
+    ];
     controller.add(items);
     await tester.pumpAndSettle();
 
+    await tester.enterText(find.widgetWithText(TextField, 'Menge'), '2 Liter');
     await tester.enterText(find.widgetWithText(TextField, 'Artikel'), 'Milch');
     await tester.tap(find.byTooltip('Artikel hinzufuegen'));
     await tester.pumpAndSettle();
 
     expect(createdGroup, 'Supermarkt');
     expect(createdTitle, 'Milch');
+    expect(createdQuantity, '2 Liter');
     expect(find.text('Milch'), findsWidgets);
+    expect(find.text('2 Liter'), findsWidgets);
+
+    await tester.drag(find.byType(ListView), const Offset(0, -180));
+    await tester.pumpAndSettle();
+    await tester.timedDrag(
+      find.byIcon(Icons.drag_handle).last,
+      const Offset(0, -180),
+      const Duration(milliseconds: 500),
+    );
+    await tester.pumpAndSettle();
+
+    expect(updatedOrder, ['milk', 'bread']);
 
     final checkbox = find.widgetWithText(CheckboxListTile, 'Milch');
     expect(tester.widget<CheckboxListTile>(checkbox).value, isFalse);
@@ -517,7 +568,7 @@ void main() {
     await tester.ensureVisible(doneSwitch);
     await tester.tap(doneSwitch);
     await tester.pumpAndSettle();
-    final deleteButton = find.byTooltip('Listenpunkt loeschen');
+    final deleteButton = find.byTooltip('Listenpunkt loeschen').first;
     await tester.ensureVisible(deleteButton);
     await tester.tap(deleteButton);
     await tester.pumpAndSettle();
@@ -750,7 +801,9 @@ SharedListItem _listItem({
   required String group,
   required String title,
   String? topic,
+  String? quantity,
   bool isDone = false,
+  int sortOrder = 0,
 }) {
   return SharedListItem(
     id: id,
@@ -759,7 +812,9 @@ SharedListItem _listItem({
     group: group,
     title: title,
     topic: topic,
+    quantity: quantity,
     isDone: isDone,
+    sortOrder: sortOrder,
   );
 }
 

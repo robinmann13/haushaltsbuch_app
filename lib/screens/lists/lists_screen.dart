@@ -24,6 +24,7 @@ class ListsScreen extends StatefulWidget {
 class _ListsScreenState extends State<ListsScreen> {
   ListsMode _mode = ListsMode.shopping;
   final _shoppingTitleController = TextEditingController();
+  final _shoppingQuantityController = TextEditingController();
   final _todoTopicController = TextEditingController();
   final _todoTitleController = TextEditingController();
   String _selectedShoppingCategory = 'Supermarkt';
@@ -33,6 +34,7 @@ class _ListsScreenState extends State<ListsScreen> {
   @override
   void dispose() {
     _shoppingTitleController.dispose();
+    _shoppingQuantityController.dispose();
     _todoTopicController.dispose();
     _todoTitleController.dispose();
     super.dispose();
@@ -83,6 +85,7 @@ class _ListsScreenState extends State<ListsScreen> {
               _ShoppingListsOverview(
                 selectedCategory: _selectedShoppingCategory,
                 titleController: _shoppingTitleController,
+                quantityController: _shoppingQuantityController,
                 items: items
                     .where((item) => item.type == SharedListType.shopping)
                     .toList(growable: false),
@@ -90,6 +93,7 @@ class _ListsScreenState extends State<ListsScreen> {
                 onAddItem: _addShoppingItem,
                 onToggleItem: _toggleItem,
                 onDeleteItem: _deleteItem,
+                onReorderItems: _reorderItems,
                 showDoneItems: _showDoneItems,
                 onShowDoneChanged: _setShowDoneItems,
               )
@@ -106,6 +110,7 @@ class _ListsScreenState extends State<ListsScreen> {
                 onAddTodo: _addTodo,
                 onToggleTodo: _toggleItem,
                 onDeleteTodo: _deleteItem,
+                onReorderTodos: _reorderItems,
                 showDoneItems: _showDoneItems,
                 onShowDoneChanged: _setShowDoneItems,
               ),
@@ -147,8 +152,11 @@ class _ListsScreenState extends State<ListsScreen> {
         type: SharedListType.shopping,
         group: _selectedShoppingCategory,
         title: title,
+        quantity: _shoppingQuantityController.text,
+        sortOrder: _nextSortOrder(),
       );
       _shoppingTitleController.clear();
+      _shoppingQuantityController.clear();
     } catch (e) {
       _showMessage(e.toString());
     }
@@ -171,6 +179,7 @@ class _ListsScreenState extends State<ListsScreen> {
             ? 'Allgemein'
             : _todoTopicController.text.trim(),
         title: title,
+        sortOrder: _nextSortOrder(),
       );
       _todoTitleController.clear();
     } catch (e) {
@@ -201,6 +210,19 @@ class _ListsScreenState extends State<ListsScreen> {
     }
   }
 
+  Future<void> _reorderItems(List<SharedListItem> orderedItems) async {
+    try {
+      await widget.sharedListRepository.updateOrder(
+        householdId: widget.householdId,
+        itemIds: orderedItems.map((item) => item.id).toList(growable: false),
+      );
+    } catch (e) {
+      _showMessage(e.toString());
+    }
+  }
+
+  int _nextSortOrder() => DateTime.now().millisecondsSinceEpoch;
+
   void _showMessage(String message) {
     if (!mounted) return;
     ScaffoldMessenger.of(
@@ -213,11 +235,13 @@ class _ShoppingListsOverview extends StatelessWidget {
   const _ShoppingListsOverview({
     required this.selectedCategory,
     required this.titleController,
+    required this.quantityController,
     required this.items,
     required this.onCategorySelected,
     required this.onAddItem,
     required this.onToggleItem,
     required this.onDeleteItem,
+    required this.onReorderItems,
     required this.showDoneItems,
     required this.onShowDoneChanged,
   });
@@ -230,11 +254,13 @@ class _ShoppingListsOverview extends StatelessWidget {
 
   final String selectedCategory;
   final TextEditingController titleController;
+  final TextEditingController quantityController;
   final List<SharedListItem> items;
   final ValueChanged<String> onCategorySelected;
   final VoidCallback onAddItem;
   final void Function(SharedListItem item, bool value) onToggleItem;
   final ValueChanged<SharedListItem> onDeleteItem;
+  final ValueChanged<List<SharedListItem>> onReorderItems;
   final bool showDoneItems;
   final ValueChanged<bool> onShowDoneChanged;
 
@@ -278,6 +304,14 @@ class _ShoppingListsOverview extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         TextField(
+          controller: quantityController,
+          decoration: const InputDecoration(
+            labelText: 'Menge',
+            hintText: '2 Liter',
+          ),
+        ),
+        const SizedBox(height: 12),
+        TextField(
           controller: titleController,
           decoration: InputDecoration(
             labelText: 'Artikel',
@@ -294,12 +328,12 @@ class _ShoppingListsOverview extends StatelessWidget {
         if (visibleItems.isEmpty)
           const Text('Noch keine Eintraege.')
         else
-          for (final item in visibleItems)
-            _SharedListCheckboxTile(
-              item: item,
-              onToggle: onToggleItem,
-              onDelete: onDeleteItem,
-            ),
+          _ReorderableSharedList(
+            items: visibleItems,
+            onToggle: onToggleItem,
+            onDelete: onDeleteItem,
+            onReorder: onReorderItems,
+          ),
       ],
     );
   }
@@ -316,6 +350,7 @@ class _TodoListsOverview extends StatelessWidget {
     required this.onAddTodo,
     required this.onToggleTodo,
     required this.onDeleteTodo,
+    required this.onReorderTodos,
     required this.showDoneItems,
     required this.onShowDoneChanged,
   });
@@ -329,6 +364,7 @@ class _TodoListsOverview extends StatelessWidget {
   final VoidCallback onAddTodo;
   final void Function(SharedListItem item, bool value) onToggleTodo;
   final ValueChanged<SharedListItem> onDeleteTodo;
+  final ValueChanged<List<SharedListItem>> onReorderTodos;
   final bool showDoneItems;
   final ValueChanged<bool> onShowDoneChanged;
 
@@ -409,12 +445,12 @@ class _TodoListsOverview extends StatelessWidget {
           for (final topic in topics.entries) ...[
             Text(topic.key, style: Theme.of(context).textTheme.titleSmall),
             const SizedBox(height: 4),
-            for (final item in topic.value)
-              _SharedListCheckboxTile(
-                item: item,
-                onToggle: onToggleTodo,
-                onDelete: onDeleteTodo,
-              ),
+            _ReorderableSharedList(
+              items: topic.value,
+              onToggle: onToggleTodo,
+              onDelete: onDeleteTodo,
+              onReorder: onReorderTodos,
+            ),
             const SizedBox(height: 8),
           ],
       ],
@@ -422,13 +458,58 @@ class _TodoListsOverview extends StatelessWidget {
   }
 }
 
+class _ReorderableSharedList extends StatelessWidget {
+  const _ReorderableSharedList({
+    required this.items,
+    required this.onToggle,
+    required this.onDelete,
+    required this.onReorder,
+  });
+
+  final List<SharedListItem> items;
+  final void Function(SharedListItem item, bool value) onToggle;
+  final ValueChanged<SharedListItem> onDelete;
+  final ValueChanged<List<SharedListItem>> onReorder;
+
+  @override
+  Widget build(BuildContext context) {
+    return ReorderableListView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      buildDefaultDragHandles: false,
+      itemCount: items.length,
+      onReorder: (oldIndex, newIndex) {
+        final reorderedItems = [...items];
+        final targetIndex = newIndex > oldIndex ? newIndex - 1 : newIndex;
+        final movedItem = reorderedItems.removeAt(oldIndex);
+        reorderedItems.insert(targetIndex, movedItem);
+        onReorder(reorderedItems);
+      },
+      itemBuilder: (context, index) {
+        final item = items[index];
+
+        return _SharedListCheckboxTile(
+          key: ValueKey(item.id),
+          index: index,
+          item: item,
+          onToggle: onToggle,
+          onDelete: onDelete,
+        );
+      },
+    );
+  }
+}
+
 class _SharedListCheckboxTile extends StatelessWidget {
   const _SharedListCheckboxTile({
+    super.key,
+    required this.index,
     required this.item,
     required this.onToggle,
     required this.onDelete,
   });
 
+  final int index;
   final SharedListItem item;
   final void Function(SharedListItem item, bool value) onToggle;
   final ValueChanged<SharedListItem> onDelete;
@@ -445,10 +526,23 @@ class _SharedListCheckboxTile extends StatelessWidget {
             ? const TextStyle(decoration: TextDecoration.lineThrough)
             : null,
       ),
-      secondary: IconButton(
-        onPressed: () => onDelete(item),
-        icon: const Icon(Icons.delete_outline),
-        tooltip: 'Listenpunkt loeschen',
+      subtitle: item.quantity == null || item.quantity!.trim().isEmpty
+          ? null
+          : Text(item.quantity!),
+      controlAffinity: ListTileControlAffinity.leading,
+      secondary: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ReorderableDragStartListener(
+            index: index,
+            child: const Icon(Icons.drag_handle),
+          ),
+          IconButton(
+            onPressed: () => onDelete(item),
+            icon: const Icon(Icons.delete_outline),
+            tooltip: 'Listenpunkt loeschen',
+          ),
+        ],
       ),
     );
   }
