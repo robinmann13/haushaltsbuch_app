@@ -21,6 +21,7 @@ Stand: 2026-08-06
 - [Projektumfang](docs/PROJECT_SCOPE.md)
 - [Roadmap](docs/ROADMAP.md)
 - [Testplan](docs/TEST_PLAN.md)
+- [Android-Test-Checkliste](docs/ANDROID_TEST_CHECKLIST.md)
 - [Entscheidungen](docs/DECISIONS.md)
 - [Git-Workflow](docs/GIT_WORKFLOW.md)
 
@@ -39,8 +40,12 @@ flutter test
 flutter test -d chrome
 ```
 
-Hinweis: Chrome wird von Flutter erkannt. Die aktuelle Test-Baseline laeuft mit
-`flutter test` und `flutter test -d chrome`.
+Hinweis: Chrome wird von Flutter erkannt. Die aktuelle stabile Test-Baseline
+laeuft mit `flutter analyze --no-pub` und `flutter test --reporter compact`.
+Der erste Android-Handy-Test auf dem Pixel 8a war laut Nutzer erfolgreich:
+App-Start, Abmelden/Anmelden und Speichern von Ausgaben funktionieren.
+Bestaetigte Ergebnisse, lokale Einrichtung und offene Pruefungen stehen in
+`docs/ANDROID_TEST_CHECKLIST.md`.
 
 ## Arbeitsweise
 

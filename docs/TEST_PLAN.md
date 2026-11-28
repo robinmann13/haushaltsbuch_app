@@ -25,6 +25,9 @@ Die erste Test-Baseline ist hergestellt:
 - `flutter test` laeuft gruen
 - Chrome-basierte Testlaeufe sind in der aktuellen Codex/Chrome-Umgebung noch
   nicht zuverlaessig automatisiert
+- Erster Android-Handy-Test vom Nutzer bestaetigt: App-Start,
+  Abmelden/Anmelden und persistente Ausgaben. Weitere Checks bleiben offen in
+  [`docs/ANDROID_TEST_CHECKLIST.md`](ANDROID_TEST_CHECKLIST.md)
 
 Der naechste Testausbau betrifft neue fachliche UI-Komponenten, sobald sie
 ausgebaut werden. Fuer Refactors ohne Verhaltensaenderung reicht aktuell
@@ -32,11 +35,12 @@ ausgebaut werden. Fuer Refactors ohne Verhaltensaenderung reicht aktuell
 
 ## Zielbild
 
-Tests sollen in drei Stufen aufgebaut werden:
+Tests sollen in vier Stufen aufgebaut werden:
 
 1. Unit-Tests fuer pure Logik
 2. Widget-Tests mit Fakes statt echter Firebase-Verbindung
 3. Browser-Smoke-Test auf Chrome
+4. Android-Smoke-Test auf echtem Geraet
 
 ## Manuelle Checkliste fuer den aktuellen MVP
 
@@ -54,6 +58,9 @@ Diese Checks gelten, bis die automatisierten Tests stehen:
 - Kategorie-Filter zeigt nur passende Ausgaben.
 - Bearbeiten aktualisiert Betrag, Kategorie, Person, Datum und Notiz.
 - Loeschen entfernt den Eintrag nach Bestaetigung.
+
+Die detaillierte Android-Checkliste steht in
+[`docs/ANDROID_TEST_CHECKLIST.md`](ANDROID_TEST_CHECKLIST.md).
 
 ## Erste automatisierte Tests
 
