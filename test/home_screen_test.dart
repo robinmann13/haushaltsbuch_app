@@ -20,14 +20,14 @@ void main() {
         amountCent: 1200,
         category: '01_Lebensmittel',
         note: 'Supermarkt',
-        date: DateTime.now(),
+        date: _currentMonthDate(day: 3),
       ),
       _transaction(
         id: 'auto',
         amountCent: 2500,
         category: '02_Auto',
         note: 'Tanken',
-        date: DateTime.now().subtract(const Duration(days: 1)),
+        date: _currentMonthDate(day: 2),
       ),
       _transaction(
         id: 'income',
@@ -35,7 +35,7 @@ void main() {
         amountCent: 5000,
         category: 'Gehalt',
         note: 'Lohn',
-        date: DateTime.now().subtract(const Duration(days: 2)),
+        date: _currentMonthDate(day: 1),
       ),
       _transaction(
         id: 'other-month',
@@ -592,7 +592,7 @@ void main() {
         amountCent: 1200,
         category: '01_Lebensmittel',
         note: 'Supermarkt',
-        date: DateTime.now(),
+        date: _currentMonthDate(day: 2),
       ),
       _transaction(
         id: 'income',
@@ -600,7 +600,7 @@ void main() {
         amountCent: 5000,
         category: 'Gehalt',
         note: 'Lohn',
-        date: DateTime.now().subtract(const Duration(days: 1)),
+        date: _currentMonthDate(day: 1),
       ),
     ];
 
@@ -687,12 +687,13 @@ void main() {
     tester,
   ) async {
     _UpdatedTransaction? updatedTransaction;
+    final editDate = _currentMonthDate(day: 6);
     final transaction = _transaction(
       id: 'entry-to-edit',
       amountCent: 1200,
       category: '01_Lebensmittel',
       note: 'Supermarkt',
-      date: DateTime(2026, 8, 6),
+      date: editDate,
     );
 
     await _pumpHomeScreen(
@@ -747,10 +748,15 @@ void main() {
     expect(updatedTransaction!.amountCent, 1420);
     expect(updatedTransaction!.category, '01_Lebensmittel');
     expect(updatedTransaction!.person, 'Alex');
-    expect(updatedTransaction!.date, DateTime(2026, 8, 6));
+    expect(updatedTransaction!.date, editDate);
     expect(updatedTransaction!.note, 'Baecker');
     expect(find.text('Buchung bearbeiten'), findsNothing);
   });
+}
+
+DateTime _currentMonthDate({required int day}) {
+  final now = DateTime.now();
+  return DateTime(now.year, now.month, day);
 }
 
 Future<void> _tapSave(WidgetTester tester) async {
